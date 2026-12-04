@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customer History')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Customer Purchase History')}"></header>
+
+        <main class="page-wrapper">
+            <div class="mb-3">
+                <a th:href="@{/customers}" class="btn btn-outline-navy btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Back to Customers
+                </a>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-lg-5">
+                    <div class="navy-card h-100">
+                        <div class="card-body-navy">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="kpi-icon kpi-icon-blue" style="width: 52px; height: 52px;">
+                                    <i class="bi bi-person-circle fs-3"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0 fw-bold text-light" th:text="${customer.fullName}">Name</h5>
+                                    <code class="text-info" th:text="${customer.customerCode}">CUST-1001</code>
+                                </div>
+                            </div>
+                            <div class="small text-secondary mb-1">
+                                <i class="bi bi-telephone me-2 text-info"></i><span th:text="${customer.phoneNumber}">Phone</span>
+                            </div>
+                            <div class="small text-secondary mb-1">
+                                <i class="bi bi-envelope me-2 text-info"></i>
+                                <span th:text="${customer.email != null and !customer.email.isEmpty()} ? ${customer.email} : 'No email provided'">Email</span>
+                            </div>
+                            <div class="small text-secondary">
+                                <i class="bi bi-geo-alt me-2 text-info"></i>
+                                <span th:text="${customer.address != null and !customer.address.isEmpty()} ? ${customer.address} : 'No address provided'">Address</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-7">
+                    <div class="row g-3 h-100">
+                        <div class="col-12 col-sm-6">
+                            <div class="kpi-card d-flex flex-column justify-content-center">
+                                <div class="kpi-label">Total Invoices</div>
+                                <div class="kpi-value tabular-nums text-info" th:text="${#lists.size(purchases)}">0</div>
+                                <div class="small text-secondary mt-1">Completed store purchases</div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            <div class="kpi-card d-flex flex-column justify-content-center">
+                                <div class="kpi-label">Lifetime Purchase Value</div>
+                                <div class="kpi-value tabular-nums text-success"
+                                     th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(totalSpent, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                                <div class="small text-secondary mt-1">Including applicable taxes</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="navy-card">
+                <div class="card-header-navy">
+                    <h6 class="mb-0 fw-bold text-light">
+                        <i class="bi bi-receipt-cutoff text-primary me-2"></i>Purchase History
+                    </h6>
+                </div>
+                <div class="card-body-navy p-0">
+                    <div class="table-responsive">
+                        <table class="table table-navy table-hover">
+                            <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Date</th>
+                                <th>Items Purchased</th>
+                                <th>Payment Method</th>
+                                <th class="text-end">Total Bill</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(purchases)}">
+                                <td colspan="6" class="text-center text-secondary py-5">This customer has not made any purchases yet.</td>
+                            </tr>
+                            <tr th:each="sale : ${purchases}">
+                                <td>
+                                    <a th:href="@{/sales/{id}/invoice(id=${sale.id})}"
+                                       class="fw-bold text-info text-decoration-none"
+                                       th:text="${sale.invoiceNumber}">INV-001</a>
+                                </td>
+                                <td class="small text-secondary"
+                                    th:text="${#temporals.format(sale.saleDate, 'dd MMM yyyy, hh:mm a')}">Date</td>
+                                <td>
+                                    <span class="small text-light" th:each="it, iter : ${sale.items}"
+                                          th:text="${it.productName} + ' (×' + ${it.quantity} + ')' + (${!iter.last} ? ', ' : '')">Item</span>
+                                </td>
+                                <td><span class="badge badge-soft-blue" th:text="${sale.paymentMethod.displayName}">UPI</span></td>
+                                <td class="text-end tabular-nums fw-bold text-light"
+                                    th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(sale.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                                <td class="text-end text-nowrap">
+                                    <a th:href="@{/sales/{id}/invoice(id=${sale.id})}" class="btn btn-sm btn-outline-navy me-1">View</a>
+                                    <a th:href="@{/sales/{id}/invoice/pdf(id=${sale.id})}" class="btn btn-sm btn-accent">PDF</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

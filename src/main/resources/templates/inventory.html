@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inventory')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Inventory & Stock Control')}"></header>
+
+        <main class="page-wrapper">
+            <div th:replace="~{fragments/layout :: flashMessages}"></div>
+
+            <!-- Inventory Summary Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-md-4">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Filtered SKUs</div>
+                        <div class="kpi-value tabular-nums" th:text="${#lists.size(products)}">0</div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Total Available Units</div>
+                        <div class="kpi-value tabular-nums text-info" th:text="${totalUnits}">0</div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Inventory Valuation (Cost)</div>
+                        <div class="kpi-value tabular-nums text-success"
+                             th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(totalStockValue, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="navy-card mb-4">
+                <div class="card-body-navy">
+                    <form th:action="@{/inventory}" method="get" class="row g-3 align-items-end">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label">Search Product</label>
+                            <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                                   placeholder="Search by name or Product ID"/>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="form-label">Category</label>
+                            <select name="categoryId" class="form-select">
+                                <option value="">All Categories</option>
+                                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"
+                                        th:selected="${selectedCategoryId != null and selectedCategoryId == cat.id}"></option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3">
+                            <label class="form-label">Availability Status</label>
+                            <select name="stockFilter" class="form-select">
+                                <option value="ALL" th:selected="${stockFilter == 'ALL'}">All Stock Levels</option>
+                                <option value="IN_STOCK" th:selected="${stockFilter == 'IN_STOCK'}">In Stock</option>
+                                <option value="LOW_STOCK" th:selected="${stockFilter == 'LOW_STOCK'}">Low Stock</option>
+                                <option value="OUT_OF_STOCK" th:selected="${stockFilter == 'OUT_OF_STOCK'}">Out of Stock</option>
+                                <option value="ALERT" th:selected="${stockFilter == 'ALERT'}">All Alerts (Low + Out)</option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-2 d-flex gap-2">
+                            <button type="submit" class="btn btn-accent flex-grow-1">Apply</button>
+                            <a th:href="@{/inventory}" class="btn btn-outline-navy" title="Reset"><i class="bi bi-arrow-counterclockwise"></i></a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Inventory Table -->
+            <div class="navy-card">
+                <div class="card-header-navy">
+                    <h6 class="mb-0 fw-bold text-light">
+                        <i class="bi bi-clipboard2-data text-primary me-2"></i>Stock &amp; Pricing Sheet
+                    </h6>
+                    <a th:href="@{/alerts}" class="btn btn-outline-navy btn-sm">
+                        <i class="bi bi-exclamation-triangle text-warning me-1"></i> View Alerts
+                    </a>
+                </div>
+                <div class="card-body-navy p-0">
+                    <div class="table-responsive">
+                        <table class="table table-navy table-hover">
+                            <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th class="text-end">Purchase</th>
+                                <th class="text-end">Selling</th>
+                                <th class="text-end">Available Qty</th>
+                                <th class="text-end">Min Level</th>
+                                <th>Status</th>
+                                <th class="text-end">Quick Stock Adjust</th>
+                                <th class="text-end">Update</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(products)}">
+                                <td colspan="10" class="text-center text-secondary py-5">No inventory items found.</td>
+                            </tr>
+                            <tr th:each="p : ${products}"
+                                th:classappend="${p.outOfStock} ? 'row-out-stock' : (${p.lowStock} ? 'row-low-stock' : '')">
+                                <td><code class="text-info" th:text="${p.productCode}">PRD-1001</code></td>
+                                <td class="fw-semibold text-light" th:text="${p.name}">Name</td>
+                                <td class="text-secondary" th:text="${p.category.name}">Category</td>
+                                <td class="text-end tabular-nums"
+                                    th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(p.purchasePrice, 1, 'COMMA', 2, 'POINT')}">0</td>
+                                <td class="text-end tabular-nums"
+                                    th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(p.sellingPrice, 1, 'COMMA', 2, 'POINT')}">0</td>
+                                <td class="text-end tabular-nums fw-bold fs-6" th:text="${p.availableQuantity}">0</td>
+                                <td class="text-end tabular-nums text-secondary" th:text="${p.minimumStockLevel}">5</td>
+                                <td>
+                                    <span th:if="${p.outOfStock}" class="badge badge-soft-danger">Out of Stock</span>
+                                    <span th:if="${p.lowStock}" class="badge badge-soft-warning">Low Stock</span>
+                                    <span th:if="${!p.alertNeeded}" class="badge badge-soft-success">In Stock</span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <form th:action="@{/inventory/adjust/{id}(id=${p.id})}" method="post" class="d-inline">
+                                        <input type="hidden" name="delta" value="-1"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-navy" title="Decrease by 1"
+                                                th:disabled="${p.availableQuantity <= 0}">-1</button>
+                                    </form>
+                                    <form th:action="@{/inventory/adjust/{id}(id=${p.id})}" method="post" class="d-inline">
+                                        <input type="hidden" name="delta" value="1"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-navy" title="Increase by 1">+1</button>
+                                    </form>
+                                    <form th:action="@{/inventory/adjust/{id}(id=${p.id})}" method="post" class="d-inline">
+                                        <input type="hidden" name="delta" value="10"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-navy text-info" title="Restock +10">+10</button>
+                                    </form>
+                                </td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-sm btn-accent edit-inv-btn"
+                                            data-bs-toggle="modal" data-bs-target="#updateInventoryModal"
+                                            th:data-id="${p.id}"
+                                            th:data-name="${p.name}"
+                                            th:data-qty="${p.availableQuantity}"
+                                            th:data-min="${p.minimumStockLevel}"
+                                            th:data-purchase="${p.purchasePrice}"
+                                            th:data-selling="${p.sellingPrice}">
+                                        <i class="bi bi-sliders"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Update Stock & Pricing Modal -->
+<div class="modal fade" id="updateInventoryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="updateInventoryForm" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">
+                        <i class="bi bi-sliders text-primary me-2"></i>Update Inventory: <span id="invModalProdName" class="text-info"></span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label">Available Quantity *</label>
+                            <input type="number" min="0" id="invQty" name="availableQuantity" class="form-control" required/>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Minimum Stock Level *</label>
+                            <input type="number" min="0" id="invMin" name="minimumStockLevel" class="form-control" required/>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Purchase Price *</label>
+                            <input type="number" step="0.01" min="0" id="invPurchase" name="purchasePrice" class="form-control" required/>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Selling Price *</label>
+                            <input type="number" step="0.01" min="0.01" id="invSelling" name="sellingPrice" class="form-control" required/>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-accent">Save Stock Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    document.querySelectorAll('.edit-inv-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('updateInventoryForm').action = `/inventory/update/${btn.dataset.id}`;
+            document.getElementById('invModalProdName').textContent = btn.dataset.name || '';
+            document.getElementById('invQty').value = btn.dataset.qty || '0';
+            document.getElementById('invMin').value = btn.dataset.min || '0';
+            document.getElementById('invPurchase').value = btn.dataset.purchase || '0';
+            document.getElementById('invSelling').value = btn.dataset.selling || '0';
+        });
+    });
+</script>
+</body>
+</html>

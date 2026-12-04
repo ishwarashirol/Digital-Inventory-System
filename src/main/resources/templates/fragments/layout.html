@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title th:text="${title} + ' | ' + ${storeSettings.storeName}">Digital Inventory System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+    <link th:href="@{/css/style.css}" rel="stylesheet"/>
+</head>
+<body>
+
+<div th:fragment="sidebar" class="sidebar" id="appSidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon">
+            <i class="bi bi-boxes"></i>
+        </div>
+        <div class="overflow-hidden">
+            <div class="brand-title text-truncate" th:text="${storeSettings.storeName}">NexaMart Retail</div>
+            <div class="brand-subtitle">Inventory &amp; POS</div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Core</div>
+        <a th:href="@{/dashboard}" class="sidebar-link"
+           th:classappend="${currentUri.startsWith('/dashboard') or currentUri == '/'} ? 'active'">
+            <i class="bi bi-speedometer2"></i>
+            <span>Dashboard</span>
+        </a>
+        <a th:href="@{/products}" class="sidebar-link"
+           th:classappend="${currentUri.startsWith('/products')} ? 'active'">
+            <i class="bi bi-box-seam"></i>
+            <span>Products</span>
+        </a>
+        <a th:href="@{/inventory}" class="sidebar-link"
+           th:classappend="${currentUri.startsWith('/inventory')} ? 'active'">
+            <i class="bi bi-clipboard2-data"></i>
+            <span>Inventory</span>
+        </a>
+        <a th:href="@{/billing}" class="sidebar-link"
+           th:classappend="${currentUri.startsWith('/billing')} ? 'active'">
+            <i class="bi bi-receipt-cutoff"></i>
+            <span>Billing / POS</span>
+        </a>
+
+        <div class="nav-section-label">Operations</div>
+        <a th:href="@{/sales}" class="sidebar-link"
+           th:classappend="${currentUri.startsWith('/sales')} ? 'active'">
+            <i class="bi bi-bag-check"></i>
+            <span>Sales</span>
+        </a>
+        <a th:href="@{/customers}" class="sidebar-link"
+           th:classappend="${currentUri.startsWith('/customers')} ? 'active'">
+            <i class="bi bi-people"></i>
+            <span>Customers</span>
+        </a>
+        <a th:href="@{/analytics}" class="sidebar-link"
+           th:classappend="${currentUri.startsWith('/analytics')} ? 'active'">
+            <i class="bi bi-graph-up-arrow"></i>
+            <span>Analytics &amp; Reports</span>
+        </a>
+        <a th:href="@{/alerts}" class="sidebar-link justify-content-between"
+           th:classappend="${currentUri.startsWith('/alerts')} ? 'active'">
+            <span class="d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle"></i>
+                <span>Low Stock Alerts</span>
+            </span>
+            <span th:if="${lowStockAlertCount > 0}"
+                  th:text="${lowStockAlertCount}"
+                  class="badge rounded-pill bg-danger">0</span>
+        </a>
+
+        <div class="nav-section-label">System</div>
+        <a th:href="@{/settings}" class="sidebar-link"
+           th:classappend="${currentUri.startsWith('/settings')} ? 'active'">
+            <i class="bi bi-gear"></i>
+            <span>Settings</span>
+        </a>
+
+        <form th:action="@{/logout}" method="post" class="m-0">
+            <button type="submit" class="sidebar-link logout-btn">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Logout</span>
+            </button>
+        </form>
+    </nav>
+
+    <div class="sidebar-footer d-flex align-items-center gap-2">
+        <div class="rounded-circle bg-primary bg-opacity-25 text-info d-flex align-items-center justify-content-center"
+             style="width: 34px; height: 34px;">
+            <i class="bi bi-person-badge"></i>
+        </div>
+        <div class="overflow-hidden">
+            <div class="text-light fw-semibold text-truncate" th:text="${currentAdminName}">Store Administrator</div>
+            <div class="text-secondary" style="font-size: 0.72rem;">Administrator</div>
+        </div>
+    </div>
+</div>
+
+<div th:fragment="backdrop" class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<header th:fragment="topbar(pageHeading)" class="topbar">
+    <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-outline-navy d-lg-none" type="button" id="sidebarToggleBtn" aria-label="Toggle Menu">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+        <div>
+            <h5 class="mb-0 fw-bold text-light" th:text="${pageHeading}">Dashboard</h5>
+        </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+        <span id="liveTopbarClock" class="text-secondary small d-none d-md-inline"></span>
+        <a th:href="@{/alerts}" class="btn btn-outline-navy btn-sm position-relative" title="Low Stock Alerts">
+            <i class="bi bi-bell"></i>
+            <span th:if="${lowStockAlertCount > 0}"
+                  th:text="${lowStockAlertCount}"
+                  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">0</span>
+        </a>
+        <a th:href="@{/billing}" class="btn btn-accent btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> New Bill
+        </a>
+    </div>
+</header>
+
+<div th:fragment="flashMessages">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show border-0 bg-success bg-opacity-25 text-light mb-3" role="alert">
+        <i class="bi bi-check-circle-fill text-success me-2"></i>
+        <span th:text="${successMessage}">Success</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show border-0 bg-danger bg-opacity-25 text-light mb-3" role="alert">
+        <i class="bi bi-exclamation-octagon-fill text-danger me-2"></i>
+        <span th:text="${errorMessage}">Error</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+</div>
+
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script th:src="@{/js/main.js}"></script>
+</th:block>
+
+</body>
+</html>

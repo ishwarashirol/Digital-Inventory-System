@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Low Stock Alerts')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Low Stock Alerts')}"></header>
+
+        <main class="page-wrapper">
+            <div th:replace="~{fragments/layout :: flashMessages}"></div>
+
+            <!-- Alert Summary Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-md-4">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="kpi-label">Out of Stock (0 Units)</div>
+                                <div class="kpi-value text-danger tabular-nums" th:text="${outOfStockCount}">0</div>
+                            </div>
+                            <div class="kpi-icon kpi-icon-red"><i class="bi bi-x-octagon"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="kpi-label">Low Stock Warnings</div>
+                                <div class="kpi-value text-warning tabular-nums" th:text="${lowStockOnlyCount}">0</div>
+                            </div>
+                            <div class="kpi-icon kpi-icon-amber"><i class="bi bi-exclamation-triangle"></i></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="kpi-label">Total Items Needing Attention</div>
+                                <div class="kpi-value text-info tabular-nums" th:text="${#lists.size(alertProducts)}">0</div>
+                            </div>
+                            <div class="kpi-icon kpi-icon-blue"><i class="bi bi-bell-fill"></i></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Table -->
+            <div class="navy-card">
+                <div class="card-header-navy">
+                    <h6 class="mb-0 fw-bold text-light">
+                        <i class="bi bi-shield-exclamation text-warning me-2"></i>Products At or Below Minimum Stock Level
+                    </h6>
+                    <a th:href="@{/inventory}" class="btn btn-outline-navy btn-sm">Open Full Inventory</a>
+                </div>
+                <div class="card-body-navy p-0">
+                    <div class="table-responsive">
+                        <table class="table table-navy table-hover">
+                            <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th class="text-end">Available Qty</th>
+                                <th class="text-end">Min Stock Level</th>
+                                <th class="text-end">Shortage</th>
+                                <th>Alert Severity</th>
+                                <th class="text-end">Quick Restock</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(alertProducts)}">
+                                <td colspan="8" class="text-center py-5 text-success">
+                                    <i class="bi bi-check-circle-fill fs-3 d-block mb-2"></i>
+                                    <strong>All clear!</strong> Every product is currently above its minimum stock threshold.
+                                </td>
+                            </tr>
+                            <tr th:each="p : ${alertProducts}"
+                                th:classappend="${p.outOfStock} ? 'row-out-stock' : 'row-low-stock'">
+                                <td><code class="text-info" th:text="${p.productCode}">PRD-1001</code></td>
+                                <td class="fw-semibold text-light" th:text="${p.name}">Product Name</td>
+                                <td class="text-secondary" th:text="${p.category.name}">Category</td>
+                                <td class="text-end tabular-nums fw-bold fs-6"
+                                    th:classappend="${p.outOfStock} ? 'text-danger' : 'text-warning'"
+                                    th:text="${p.availableQuantity}">0</td>
+                                <td class="text-end tabular-nums" th:text="${p.minimumStockLevel}">10</td>
+                                <td class="text-end tabular-nums text-secondary"
+                                    th:text="${p.minimumStockLevel - p.availableQuantity + 1}">1</td>
+                                <td>
+                                    <span th:if="${p.outOfStock}" class="badge badge-soft-danger">
+                                        <i class="bi bi-x-circle me-1"></i>OUT OF STOCK
+                                    </span>
+                                    <span th:if="${p.lowStock}" class="badge badge-soft-warning">
+                                        <i class="bi bi-exclamation-triangle me-1"></i>LOW STOCK
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <form th:action="@{/alerts/restock/{id}(id=${p.id})}" method="post"
+                                          class="d-inline-flex align-items-center gap-2 justify-content-end">
+                                        <input type="number" name="addQuantity" min="1" value="15"
+                                               class="form-control form-control-sm text-center" style="width: 78px;" required/>
+                                        <button type="submit" class="btn btn-sm btn-accent text-nowrap">
+                                            <i class="bi bi-plus-lg me-1"></i>Restock
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

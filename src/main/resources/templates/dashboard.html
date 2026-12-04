@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Dashboard Overview')}"></header>
+
+        <main class="page-wrapper">
+            <div th:replace="~{fragments/layout :: flashMessages}"></div>
+
+            <!-- 6 KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-6 col-xl-4 col-xxl-2">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label">Total Products</div>
+                                <div class="kpi-value tabular-nums" th:text="${summary.totalProducts}">0</div>
+                            </div>
+                            <div class="kpi-icon kpi-icon-blue"><i class="bi bi-box-seam"></i></div>
+                        </div>
+                        <div class="small text-secondary mt-2">Active catalog items</div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-4 col-xxl-2">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label">Total Stock Qty</div>
+                                <div class="kpi-value tabular-nums" th:text="${summary.totalStockQuantity}">0</div>
+                            </div>
+                            <div class="kpi-icon kpi-icon-cyan"><i class="bi bi-layers"></i></div>
+                        </div>
+                        <div class="small text-secondary mt-2">Units available in store</div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-4 col-xxl-2">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label">Today's Sales</div>
+                                <div class="kpi-value tabular-nums"
+                                     th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(summary.todayRevenue, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                            </div>
+                            <div class="kpi-icon kpi-icon-green"><i class="bi bi-cash-coin"></i></div>
+                        </div>
+                        <div class="small text-secondary mt-2">
+                            <span class="text-success fw-semibold" th:text="${summary.todaySalesCount}">0</span> bills today
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-4 col-xxl-2">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label">Total Revenue</div>
+                                <div class="kpi-value tabular-nums"
+                                     th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(summary.totalRevenue, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                            </div>
+                            <div class="kpi-icon kpi-icon-purple"><i class="bi bi-graph-up"></i></div>
+                        </div>
+                        <div class="small text-secondary mt-2">Cumulative gross revenue</div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-4 col-xxl-2">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label">Low Stock Products</div>
+                                <div class="kpi-value tabular-nums"
+                                     th:classappend="${summary.lowStockCount > 0} ? 'text-warning' : ''"
+                                     th:text="${summary.lowStockCount}">0</div>
+                            </div>
+                            <div class="kpi-icon kpi-icon-amber"><i class="bi bi-exclamation-triangle"></i></div>
+                        </div>
+                        <div class="small text-secondary mt-2">
+                            <span class="text-danger fw-semibold" th:text="${summary.outOfStockCount}">0</span> out of stock
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-xl-4 col-xxl-2">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="kpi-label">Total Customers</div>
+                                <div class="kpi-value tabular-nums" th:text="${summary.totalCustomers}">0</div>
+                            </div>
+                            <div class="kpi-icon kpi-icon-blue"><i class="bi bi-people"></i></div>
+                        </div>
+                        <div class="small text-secondary mt-2">Registered customers</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-lg-6">
+                    <div class="navy-card h-100">
+                        <div class="card-header-navy">
+                            <div>
+                                <h6 class="mb-0 fw-bold text-light">
+                                    <i class="bi bi-bar-chart-line text-primary me-2"></i>Weekly Sales (Last 7 Days)
+                                </h6>
+                                <div class="small text-secondary">Daily revenue trend</div>
+                            </div>
+                            <a th:href="@{/analytics(range='weekly')}" class="btn btn-outline-navy btn-sm">Details</a>
+                        </div>
+                        <div class="card-body-navy" style="height: 290px;">
+                            <canvas id="weeklySalesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="navy-card h-100">
+                        <div class="card-header-navy">
+                            <div>
+                                <h6 class="mb-0 fw-bold text-light">
+                                    <i class="bi bi-currency-rupee text-info me-2"></i>Monthly Revenue (Last 6 Months)
+                                </h6>
+                                <div class="small text-secondary">Monthly billing performance</div>
+                            </div>
+                            <a th:href="@{/analytics(range='monthly')}" class="btn btn-outline-navy btn-sm">Report</a>
+                        </div>
+                        <div class="card-body-navy" style="height: 290px;">
+                            <canvas id="monthlyRevenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Row: Best Selling, Low Stock Notification Panel, Recent Sales -->
+            <div class="row g-4">
+                <!-- Best-selling Products -->
+                <div class="col-12 col-xl-4">
+                    <div class="navy-card h-100">
+                        <div class="card-header-navy">
+                            <h6 class="mb-0 fw-bold text-light">
+                                <i class="bi bi-trophy text-warning me-2"></i>Best-Selling Products
+                            </h6>
+                            <a th:href="@{/analytics}" class="small text-info text-decoration-none">View All</a>
+                        </div>
+                        <div class="card-body-navy p-0">
+                            <div class="table-responsive">
+                                <table class="table table-navy table-hover">
+                                    <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th class="text-end">Sold</th>
+                                        <th class="text-end">Revenue</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:if="${#lists.isEmpty(summary.bestSellingProducts)}">
+                                        <td colspan="3" class="text-center text-secondary py-4">No sales recorded yet.</td>
+                                    </tr>
+                                    <tr th:each="item : ${summary.bestSellingProducts}">
+                                        <td>
+                                            <div class="fw-semibold text-light" th:text="${item.productName}">Item</div>
+                                            <div class="small text-secondary" th:text="${item.productCode}">PRD-1001</div>
+                                        </td>
+                                        <td class="text-end tabular-nums">
+                                            <span class="badge badge-soft-blue" th:text="${item.quantitySold} + ' units'">0</span>
+                                        </td>
+                                        <td class="text-end tabular-nums fw-semibold"
+                                            th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(item.revenue, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Low-Stock Notification Panel -->
+                <div class="col-12 col-xl-4">
+                    <div class="navy-card h-100">
+                        <div class="card-header-navy">
+                            <h6 class="mb-0 fw-bold text-light">
+                                <i class="bi bi-exclamation-diamond text-danger me-2"></i>Low-Stock Notifications
+                            </h6>
+                            <a th:href="@{/alerts}" class="btn btn-outline-navy btn-sm">Manage Alerts</a>
+                        </div>
+                        <div class="card-body-navy p-0">
+                            <div class="table-responsive">
+                                <table class="table table-navy table-hover">
+                                    <thead>
+                                    <tr>
+                                        <th>Product</th>
+                                        <th class="text-end">Stock / Min</th>
+                                        <th class="text-end">Status</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:if="${#lists.isEmpty(summary.lowStockProducts)}">
+                                        <td colspan="3" class="text-center text-success py-4">
+                                            <i class="bi bi-check-circle me-1"></i> All products are sufficiently stocked!
+                                        </td>
+                                    </tr>
+                                    <tr th:each="prod, iter : ${summary.lowStockProducts}" th:if="${iter.index < 6}"
+                                        th:classappend="${prod.outOfStock} ? 'row-out-stock' : 'row-low-stock'">
+                                        <td>
+                                            <div class="fw-semibold text-light" th:text="${prod.name}">Product</div>
+                                            <div class="small text-secondary" th:text="${prod.category.name}">Category</div>
+                                        </td>
+                                        <td class="text-end tabular-nums">
+                                            <span class="fw-bold" th:text="${prod.availableQuantity}">0</span>
+                                            <span class="text-secondary">/ <span th:text="${prod.minimumStockLevel}">10</span></span>
+                                        </td>
+                                        <td class="text-end">
+                                            <span th:if="${prod.outOfStock}" class="badge badge-soft-danger">Out of Stock</span>
+                                            <span th:if="${prod.lowStock}" class="badge badge-soft-warning">Low Stock</span>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Sales Transactions -->
+                <div class="col-12 col-xl-4">
+                    <div class="navy-card h-100">
+                        <div class="card-header-navy">
+                            <h6 class="mb-0 fw-bold text-light">
+                                <i class="bi bi-clock-history text-info me-2"></i>Recent Transactions
+                            </h6>
+                            <a th:href="@{/sales}" class="small text-info text-decoration-none">All Sales</a>
+                        </div>
+                        <div class="card-body-navy p-0">
+                            <div class="table-responsive">
+                                <table class="table table-navy table-hover">
+                                    <thead>
+                                    <tr>
+                                        <th>Invoice</th>
+                                        <th>Customer</th>
+                                        <th class="text-end">Amount</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:if="${#lists.isEmpty(summary.recentSales)}">
+                                        <td colspan="3" class="text-center text-secondary py-4">No recent transactions.</td>
+                                    </tr>
+                                    <tr th:each="sale, iter : ${summary.recentSales}" th:if="${iter.index < 6}">
+                                        <td>
+                                            <a th:href="@{/sales/{id}/invoice(id=${sale.id})}"
+                                               class="text-info text-decoration-none fw-semibold"
+                                               th:text="${sale.invoiceNumber}">INV-001</a>
+                                            <div class="small text-secondary"
+                                                 th:text="${#temporals.format(sale.saleDate, 'dd MMM, hh:mm a')}">Date</div>
+                                        </td>
+                                        <td>
+                                            <div class="text-light" th:text="${sale.customerName}">Customer</div>
+                                            <span class="badge badge-soft-blue" style="font-size: 0.7rem;"
+                                                  th:text="${sale.paymentMethod.displayName}">UPI</span>
+                                        </td>
+                                        <td class="text-end tabular-nums fw-bold text-light"
+                                            th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(sale.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:inline="javascript">
+    window.DASHBOARD_DATA = {
+        currency: /*[[${storeSettings.currencySymbol}]]*/ '₹',
+        weeklyLabels: /*[[${summary.weeklyLabels}]]*/ [],
+        weeklyRevenue: /*[[${summary.weeklyRevenue}]]*/ [],
+        monthlyLabels: /*[[${summary.monthlyLabels}]]*/ [],
+        monthlyRevenue: /*[[${summary.monthlyRevenue}]]*/ []
+    };
+</script>
+<script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>

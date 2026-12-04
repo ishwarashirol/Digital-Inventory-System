@@ -1,0 +1,513 @@
+/* ============================================================================
+   Digital Inventory & Sales Management System - Dark Navy & Blue Theme
+   ============================================================================ */
+:root {
+    --bg-root: #050811;
+    --bg-sidebar: #090f1f;
+    --bg-card: #0e172c;
+    --bg-card-hover: #13203d;
+    --bg-input: #0a1122;
+    --border-color: rgba(59, 130, 246, 0.18);
+    --border-strong: rgba(59, 130, 246, 0.35);
+    --accent-blue: #3b82f6;
+    --accent-blue-dark: #2563eb;
+    --accent-cyan: #38bdf8;
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --sidebar-width: 260px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.12), transparent 45%),
+                radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.06), transparent 40%),
+                var(--bg-root);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- Sidebar Layout ---------------- */
+.app-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: var(--sidebar-width);
+    background: linear-gradient(180deg, #091022 0%, #060a16 100%);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1040;
+    transition: transform 0.25s ease;
+}
+
+.sidebar-brand {
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.brand-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent-blue), #1d4ed8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+    flex-shrink: 0;
+}
+
+.brand-title {
+    font-weight: 700;
+    font-size: 0.98rem;
+    line-height: 1.2;
+    color: var(--text-primary);
+}
+
+.brand-subtitle {
+    font-size: 0.72rem;
+    color: var(--accent-cyan);
+    letter-spacing: 0.03em;
+}
+
+.sidebar-nav {
+    padding: 0.85rem 0.75rem;
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.nav-section-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    padding: 0.65rem 0.75rem 0.25rem;
+    font-weight: 600;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+    width: 100%;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sidebar-link i {
+    font-size: 1.05rem;
+    width: 20px;
+    text-align: center;
+}
+
+.sidebar-link:hover {
+    color: var(--text-primary);
+    background: rgba(59, 130, 246, 0.1);
+    border-color: rgba(59, 130, 246, 0.2);
+    transform: translateX(2px);
+}
+
+.sidebar-link.active {
+    color: #ffffff;
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.28), rgba(59, 130, 246, 0.12));
+    border-color: rgba(59, 130, 246, 0.45);
+    box-shadow: inset 3px 0 0 var(--accent-blue);
+}
+
+.sidebar-link.active i {
+    color: var(--accent-cyan);
+}
+
+.sidebar-link.logout-btn:hover {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.25);
+}
+
+.sidebar-footer {
+    padding: 0.85rem 1rem;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+}
+
+/* ---------------- Main Area ---------------- */
+.main-content {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.topbar {
+    background: rgba(9, 15, 31, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.85rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.page-wrapper {
+    padding: 1.5rem;
+    flex: 1;
+}
+
+/* ---------------- Cards & Panels ---------------- */
+.navy-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.navy-card-hover:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+}
+
+.card-header-navy {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.card-body-navy {
+    padding: 1.25rem;
+}
+
+.kpi-card {
+    background: linear-gradient(145deg, #101b35 0%, #0b1224 100%);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 1.15rem 1.25rem;
+    transition: all 0.22s ease;
+    height: 100%;
+}
+
+.kpi-card:hover {
+    border-color: var(--accent-blue);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(37, 99, 235, 0.14);
+}
+
+.kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.kpi-icon-blue { background: rgba(59, 130, 246, 0.16); color: #60a5fa; }
+.kpi-icon-cyan { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+.kpi-icon-green { background: rgba(16, 185, 129, 0.16); color: #34d399; }
+.kpi-icon-amber { background: rgba(245, 158, 11, 0.16); color: #fbbf24; }
+.kpi-icon-red { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+.kpi-icon-purple { background: rgba(139, 92, 246, 0.16); color: #a78bfa; }
+
+.kpi-label {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.kpi-value {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 0.15rem;
+}
+
+/* ---------------- Tables ---------------- */
+.table-navy {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--text-primary);
+    --bs-table-border-color: rgba(59, 130, 246, 0.14);
+    --bs-table-hover-bg: rgba(59, 130, 246, 0.08);
+    --bs-table-hover-color: #ffffff;
+    margin-bottom: 0;
+}
+
+.table-navy thead th {
+    background: rgba(10, 17, 34, 0.9);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.table-navy tbody td {
+    padding: 0.85rem 1rem;
+    vertical-align: middle;
+    font-size: 0.9rem;
+}
+
+.row-low-stock {
+    background: rgba(245, 158, 11, 0.07) !important;
+}
+
+.row-out-stock {
+    background: rgba(239, 68, 68, 0.09) !important;
+}
+
+/* ---------------- Forms & Modals ---------------- */
+.form-control,
+.form-select {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 10px;
+    padding: 0.55rem 0.85rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: #0d162c;
+    border-color: var(--accent-blue);
+    color: #ffffff;
+    box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.22);
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+}
+
+.form-label {
+    font-size: 0.83rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 0.35rem;
+}
+
+.input-group-text {
+    background-color: #0d162c;
+    border-color: var(--border-color);
+    color: var(--text-secondary);
+}
+
+.modal-content {
+    background: #0d1528;
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    color: var(--text-primary);
+}
+
+.modal-header,
+.modal-footer {
+    border-color: var(--border-color);
+}
+
+.btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* ---------------- Buttons & Badges ---------------- */
+.btn-accent {
+    background: linear-gradient(135deg, var(--accent-blue), var(--accent-blue-dark));
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.55rem 1.1rem;
+    transition: all 0.2s ease;
+}
+
+.btn-accent:hover {
+    background: linear-gradient(135deg, #60a5fa, var(--accent-blue));
+    color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+}
+
+.btn-outline-navy {
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    background: rgba(59, 130, 246, 0.06);
+    border-radius: 10px;
+}
+
+.btn-outline-navy:hover {
+    background: rgba(59, 130, 246, 0.18);
+    color: #ffffff;
+    border-color: var(--accent-blue);
+}
+
+.badge-soft-success {
+    background: rgba(16, 185, 129, 0.16);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.badge-soft-warning {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.badge-soft-danger {
+    background: rgba(239, 68, 68, 0.18);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.badge-soft-blue {
+    background: rgba(59, 130, 246, 0.16);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+/* ---------------- POS Product Grid ---------------- */
+.pos-product-card {
+    background: #0a1224;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 0.9rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.pos-product-card:hover:not(.disabled) {
+    border-color: var(--accent-blue);
+    background: #12203e;
+    transform: translateY(-2px);
+}
+
+.pos-product-card.disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+}
+
+/* ---------------- Login Page ---------------- */
+.login-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    background: radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.2), transparent 45%),
+                radial-gradient(circle at 80% 80%, rgba(56, 189, 248, 0.12), transparent 45%),
+                #04070f;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 440px;
+    background: #0c1427;
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    padding: 2.25rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------------- Mobile Sidebar ---------------- */
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 1035;
+}
+
+@media (max-width: 991.98px) {
+    .sidebar {
+        transform: translateX(-100%);
+    }
+    .sidebar.show {
+        transform: translateX(0);
+    }
+    .sidebar-backdrop.show {
+        display: block;
+    }
+    .main-content {
+        margin-left: 0;
+    }
+}
+
+/* ---------------- Print Styles for Invoices ---------------- */
+@media print {
+    body {
+        background: #ffffff !important;
+        color: #111827 !important;
+    }
+    .sidebar,
+    .topbar,
+    .no-print {
+        display: none !important;
+    }
+    .main-content {
+        margin-left: 0 !important;
+    }
+    .page-wrapper {
+        padding: 0 !important;
+    }
+    .invoice-paper {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+    .invoice-paper .text-secondary,
+    .invoice-paper .text-muted {
+        color: #4b5563 !important;
+    }
+    .invoice-paper table {
+        color: #111827 !important;
+    }
+}

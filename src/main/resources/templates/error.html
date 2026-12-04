@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('System Notice')}"></header>
+        <main class="page-wrapper d-flex align-items-center justify-content-center">
+            <div class="navy-card p-5 text-center" style="max-width: 520px;">
+                <div class="kpi-icon kpi-icon-red mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.8rem;">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+                <h4 class="fw-bold text-light mb-2" th:text="${errorTitle} ?: 'Page Error'">Something Went Wrong</h4>
+                <p class="text-secondary mb-4" th:text="${errorMessage} ?: 'The requested resource could not be loaded.'">
+                    An unexpected error occurred.
+                </p>
+                <a th:href="@{/dashboard}" class="btn btn-accent">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </main>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

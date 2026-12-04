@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sales History')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Sales Transactions')}"></header>
+
+        <main class="page-wrapper">
+            <div th:replace="~{fragments/layout :: flashMessages}"></div>
+
+            <!-- Search & Date Filter -->
+            <div class="navy-card mb-4">
+                <div class="card-body-navy">
+                    <form th:action="@{/sales}" method="get" class="row g-3 align-items-end">
+                        <div class="col-12 col-md-3">
+                            <label class="form-label">Invoice # or Customer</label>
+                            <input type="text" name="invoice" th:value="${invoice}" class="form-control"
+                                   placeholder="e.g. INV-2026..."/>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label">From Date</label>
+                            <input type="date" name="fromDate" th:value="${fromDate}" class="form-control"/>
+                        </div>
+                        <div class="col-6 col-md-2">
+                            <label class="form-label">To Date</label>
+                            <input type="date" name="toDate" th:value="${toDate}" class="form-control"/>
+                        </div>
+                        <div class="col-12 col-md-2">
+                            <label class="form-label">Payment Method</label>
+                            <select name="paymentMethod" class="form-select">
+                                <option value="">All Methods</option>
+                                <option th:each="pm : ${paymentMethods}"
+                                        th:value="${pm}"
+                                        th:text="${pm.displayName}"
+                                        th:selected="${selectedPaymentMethod != null and selectedPaymentMethod == pm}"></option>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3 d-flex gap-2">
+                            <button type="submit" class="btn btn-accent flex-grow-1">
+                                <i class="bi bi-funnel me-1"></i> Filter Sales
+                            </button>
+                            <a th:href="@{/sales}" class="btn btn-outline-navy" title="Reset">Reset</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Sales Table -->
+            <div class="navy-card">
+                <div class="card-header-navy flex-wrap">
+                    <h6 class="mb-0 fw-bold text-light">
+                        <i class="bi bi-receipt text-primary me-2"></i>All Sales Records
+                        <span class="badge badge-soft-blue ms-2" th:text="${#lists.size(sales)}">0</span>
+                    </h6>
+                    <div class="small text-secondary">
+                        Filtered Revenue:
+                        <span class="fw-bold text-info tabular-nums ms-1"
+                              th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(filteredTotal, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                    </div>
+                </div>
+                <div class="card-body-navy p-0">
+                    <div class="table-responsive">
+                        <table class="table table-navy table-hover">
+                            <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Date &amp; Time</th>
+                                <th>Customer</th>
+                                <th>Purchased Items</th>
+                                <th>Payment</th>
+                                <th class="text-end">Subtotal</th>
+                                <th class="text-end">Tax</th>
+                                <th class="text-end">Total Bill</th>
+                                <th class="text-end">Invoice Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(sales)}">
+                                <td colspan="9" class="text-center text-secondary py-5">
+                                    No sales transactions found for the selected filters.
+                                </td>
+                            </tr>
+                            <tr th:each="s : ${sales}">
+                                <td>
+                                    <a th:href="@{/sales/{id}/invoice(id=${s.id})}"
+                                       class="fw-bold text-info text-decoration-none"
+                                       th:text="${s.invoiceNumber}">INV-001</a>
+                                </td>
+                                <td class="small text-secondary"
+                                    th:text="${#temporals.format(s.saleDate, 'dd MMM yyyy, hh:mm a')}">Date</td>
+                                <td>
+                                    <a th:if="${s.customer != null}" th:href="@{/customers/{id}(id=${s.customer.id})}"
+                                       class="text-light text-decoration-none fw-semibold"
+                                       th:text="${s.customerName}">Customer</a>
+                                    <span th:if="${s.customer == null}" class="text-secondary" th:text="${s.customerName}">Walk-in</span>
+                                </td>
+                                <td>
+                                    <div class="small text-light" th:each="it, iter : ${s.items}" th:if="${iter.index < 2}">
+                                        <span th:text="${it.productName}">Item</span>
+                                        <span class="text-secondary" th:text="'× ' + ${it.quantity}">× 1</span>
+                                    </div>
+                                    <div th:if="${#lists.size(s.items) > 2}" class="small text-info"
+                                         th:text="'+' + (${#lists.size(s.items)} - 2) + ' more items'">+1 more</div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-soft-blue" th:text="${s.paymentMethod.displayName}">UPI</span>
+                                </td>
+                                <td class="text-end tabular-nums"
+                                    th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(s.subtotal, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                                <td class="text-end tabular-nums text-secondary"
+                                    th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(s.taxAmount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                                <td class="text-end tabular-nums fw-bold text-light"
+                                    th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(s.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                                <td class="text-end text-nowrap">
+                                    <a th:href="@{/sales/{id}/invoice(id=${s.id})}" class="btn btn-sm btn-outline-navy me-1" title="View & Print">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a th:href="@{/sales/{id}/invoice/pdf(id=${s.id})}" class="btn btn-sm btn-accent" title="Download PDF">
+                                        <i class="bi bi-file-earmark-pdf"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

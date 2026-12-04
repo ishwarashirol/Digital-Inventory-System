@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Analytics & Reports')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Sales Analytics & Reports')}"></header>
+
+        <main class="page-wrapper">
+            <!-- Fixed Period Breakdown (Daily, Weekly, Monthly, Yearly) -->
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="kpi-label">Daily Sales (Today)</span>
+                            <span class="badge badge-soft-blue" th:text="${report.dailyStats.transactions} + ' bills'">0</span>
+                        </div>
+                        <div class="kpi-value tabular-nums text-info mt-1"
+                             th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(report.dailyStats.revenue, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="kpi-label">Weekly Sales (7 Days)</span>
+                            <span class="badge badge-soft-blue" th:text="${report.weeklyStats.transactions} + ' bills'">0</span>
+                        </div>
+                        <div class="kpi-value tabular-nums text-light mt-1"
+                             th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(report.weeklyStats.revenue, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="kpi-label">Monthly Sales (This Month)</span>
+                            <span class="badge badge-soft-blue" th:text="${report.monthlyStats.transactions} + ' bills'">0</span>
+                        </div>
+                        <div class="kpi-value tabular-nums text-success mt-1"
+                             th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(report.monthlyStats.revenue, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                    </div>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="kpi-label">Yearly Sales (This Year)</span>
+                            <span class="badge badge-soft-blue" th:text="${report.yearlyStats.transactions} + ' bills'">0</span>
+                        </div>
+                        <div class="kpi-value tabular-nums text-warning mt-1"
+                             th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(report.yearlyStats.revenue, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Date Range & Report Preset Filter -->
+            <div class="navy-card mb-4">
+                <div class="card-body-navy">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-12 col-lg-5">
+                            <label class="form-label d-block">Quick Report Period</label>
+                            <div class="btn-group flex-wrap" role="group">
+                                <a th:href="@{/analytics(range='daily')}" class="btn btn-sm"
+                                   th:classappend="${activeRange == 'daily'} ? 'btn-accent' : 'btn-outline-navy'">Daily</a>
+                                <a th:href="@{/analytics(range='weekly')}" class="btn btn-sm"
+                                   th:classappend="${activeRange == 'weekly'} ? 'btn-accent' : 'btn-outline-navy'">Weekly</a>
+                                <a th:href="@{/analytics(range='monthly')}" class="btn btn-sm"
+                                   th:classappend="${activeRange == 'monthly'} ? 'btn-accent' : 'btn-outline-navy'">Monthly (30d)</a>
+                                <a th:href="@{/analytics(range='yearly')}" class="btn btn-sm"
+                                   th:classappend="${activeRange == 'yearly'} ? 'btn-accent' : 'btn-outline-navy'">Yearly</a>
+                            </div>
+                        </div>
+                        <div class="col-12 col-lg-7">
+                            <form th:action="@{/analytics}" method="get" class="row g-2 align-items-end justify-content-lg-end">
+                                <div class="col-6 col-sm-4">
+                                    <label class="form-label">Start Date</label>
+                                    <input type="date" name="startDate" th:value="${report.startDate}" class="form-control form-control-sm" required/>
+                                </div>
+                                <div class="col-6 col-sm-4">
+                                    <label class="form-label">End Date</label>
+                                    <input type="date" name="endDate" th:value="${report.endDate}" class="form-control form-control-sm" required/>
+                                </div>
+                                <div class="col-12 col-sm-3">
+                                    <button type="submit" class="btn btn-accent btn-sm w-100">
+                                        <i class="bi bi-calendar-check me-1"></i> Apply Range
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtered Range KPI Summary -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg-3">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Range Revenue</div>
+                        <div class="kpi-value tabular-nums text-info"
+                             th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(report.totalRevenue, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Transactions</div>
+                        <div class="kpi-value tabular-nums" th:text="${report.totalTransactions}">0</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Estimated Gross Profit</div>
+                        <div class="kpi-value tabular-nums text-success"
+                             th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(report.totalProfit, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="kpi-card">
+                        <div class="kpi-label">Avg. Bill Value</div>
+                        <div class="kpi-value tabular-nums"
+                             th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(report.averageOrderValue, 1, 'COMMA', 2, 'POINT')}">0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-lg-8">
+                    <div class="navy-card h-100">
+                        <div class="card-header-navy">
+                            <h6 class="mb-0 fw-bold text-light">
+                                <i class="bi bi-graph-up text-primary me-2"></i>Revenue Trend
+                                (<span th:text="${#temporals.format(report.startDate, 'dd MMM')}"></span> –
+                                <span th:text="${#temporals.format(report.endDate, 'dd MMM yyyy')}"></span>)
+                            </h6>
+                        </div>
+                        <div class="card-body-navy" style="height: 300px;">
+                            <canvas id="analyticsRevenueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-4">
+                    <div class="navy-card h-100">
+                        <div class="card-header-navy">
+                            <h6 class="mb-0 fw-bold text-light">
+                                <i class="bi bi-pie-chart text-info me-2"></i>Payment Method Split
+                            </h6>
+                        </div>
+                        <div class="card-body-navy" style="height: 300px;">
+                            <canvas id="analyticsPaymentChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="navy-card h-100">
+                        <div class="card-header-navy">
+                            <h6 class="mb-0 fw-bold text-light">
+                                <i class="bi bi-bar-chart text-info me-2"></i>Category Sales Comparison
+                            </h6>
+                        </div>
+                        <div class="card-body-navy" style="height: 290px;">
+                            <canvas id="analyticsCategoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-lg-6">
+                    <div class="navy-card h-100">
+                        <div class="card-header-navy">
+                            <h6 class="mb-0 fw-bold text-light">
+                                <i class="bi bi-trophy text-warning me-2"></i>Best-Selling Products (Units Sold)
+                            </h6>
+                        </div>
+                        <div class="card-body-navy" style="height: 290px;">
+                            <canvas id="analyticsTopProductsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product-wise Sales Analysis Table -->
+            <div class="navy-card">
+                <div class="card-header-navy">
+                    <h6 class="mb-0 fw-bold text-light">
+                        <i class="bi bi-table text-primary me-2"></i>Product-Wise Sales Analysis
+                    </h6>
+                    <span class="small text-secondary" th:text="${report.totalItemsSold} + ' total units sold'">0 units</span>
+                </div>
+                <div class="card-body-navy p-0">
+                    <div class="table-responsive">
+                        <table class="table table-navy table-hover">
+                            <thead>
+                            <tr>
+                                <th>Product ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th class="text-end">Units Sold</th>
+                                <th class="text-end">Revenue</th>
+                                <th class="text-end">Est. Profit</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(report.productAnalysis)}">
+                                <td colspan="6" class="text-center text-secondary py-5">
+                                    No sales recorded in the selected date range.
+                                </td>
+                            </tr>
+                            <tr th:each="row : ${report.productAnalysis}">
+                                <td><code class="text-info" th:text="${row.productCode}">PRD-1001</code></td>
+                                <td class="fw-semibold text-light" th:text="${row.productName}">Product</td>
+                                <td><span class="badge badge-soft-blue" th:text="${row.categoryName}">Category</span></td>
+                                <td class="text-end tabular-nums fw-semibold" th:text="${row.quantitySold}">0</td>
+                                <td class="text-end tabular-nums text-light"
+                                    th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(row.revenue, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                                <td class="text-end tabular-nums fw-semibold text-success"
+                                    th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(row.profit, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:inline="javascript">
+    window.ANALYTICS_DATA = {
+        currency: /*[[${storeSettings.currencySymbol}]]*/ '₹',
+        trendLabels: /*[[${report.trendLabels}]]*/ [],
+        trendRevenue: /*[[${report.trendRevenue}]]*/ [],
+        paymentLabels: /*[[${report.paymentLabels}]]*/ [],
+        paymentValues: /*[[${report.paymentValues}]]*/ [],
+        categoryLabels: /*[[${report.categoryLabels}]]*/ [],
+        categoryValues: /*[[${report.categoryValues}]]*/ [],
+        topProductNames: /*[[${report.bestSellingProducts.![productName]}]]*/ [],
+        topProductQty: /*[[${report.bestSellingProducts.![quantitySold]}]]*/ []
+    };
+</script>
+<script th:src="@{/js/analytics.js}"></script>
+</body>
+</html>

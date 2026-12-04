@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Settings')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Store & Admin Settings')}"></header>
+
+        <main class="page-wrapper">
+            <div th:replace="~{fragments/layout :: flashMessages}"></div>
+
+            <div class="row g-4">
+                <!-- Store Profile & Billing Settings -->
+                <div class="col-12 col-xl-6">
+                    <div class="navy-card h-100">
+                        <div class="card-header-navy">
+                            <h6 class="mb-0 fw-bold text-light">
+                                <i class="bi bi-shop text-primary me-2"></i>Store Profile &amp; Invoice Settings
+                            </h6>
+                        </div>
+                        <div class="card-body-navy">
+                            <form th:action="@{/settings/store}" method="post" th:object="${settingsForm}">
+                                <div class="row g-3">
+                                    <div class="col-md-8">
+                                        <label class="form-label">Store / Business Name *</label>
+                                        <input type="text" th:field="*{storeName}" class="form-control" required/>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Currency Symbol *</label>
+                                        <input type="text" th:field="*{currencySymbol}" class="form-control" required maxlength="10"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Tagline</label>
+                                        <input type="text" th:field="*{tagline}" class="form-control"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Default GST / Tax Rate (%) *</label>
+                                        <input type="number" step="0.5" min="0" max="100" th:field="*{defaultTaxRate}" class="form-control" required/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Phone</label>
+                                        <input type="text" th:field="*{phone}" class="form-control"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">GSTIN / Tax ID</label>
+                                        <input type="text" th:field="*{taxId}" class="form-control"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Business Email</label>
+                                        <input type="email" th:field="*{email}" class="form-control"/>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label">Store Address</label>
+                                        <textarea th:field="*{address}" class="form-control" rows="2"></textarea>
+                                    </div>
+                                    <div class="col-12 text-end">
+                                        <button type="submit" class="btn btn-accent">
+                                            <i class="bi bi-save me-1"></i> Save Store Settings
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Account & Password -->
+                <div class="col-12 col-xl-6">
+                    <div class="navy-card mb-4">
+                        <div class="card-header-navy">
+                            <h6 class="mb-0 fw-bold text-light">
+                                <i class="bi bi-person-gear text-info me-2"></i>Administrator Profile
+                            </h6>
+                        </div>
+                        <div class="card-body-navy">
+                            <form th:action="@{/settings/admin/profile}" method="post">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Username</label>
+                                        <input type="text" class="form-control" th:value="${admin.username}" disabled/>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Full Name *</label>
+                                        <input type="text" name="fullName" class="form-control" th:value="${admin.fullName}" required/>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" name="email" class="form-control" th:value="${admin.email}"/>
+                                    </div>
+                                    <div class="col-12 text-end">
+                                        <button type="submit" class="btn btn-outline-navy">Update Profile</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="navy-card">
+                        <div class="card-header-navy">
+                            <h6 class="mb-0 fw-bold text-light">
+                                <i class="bi bi-shield-lock text-warning me-2"></i>Change Admin Password
+                            </h6>
+                        </div>
+                        <div class="card-body-navy">
+                            <form th:action="@{/settings/admin/password}" method="post">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <label class="form-label">Current Password *</label>
+                                        <input type="password" name="currentPassword" class="form-control" required/>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">New Password *</label>
+                                        <input type="password" name="newPassword" class="form-control" minlength="6" required/>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label">Confirm Password *</label>
+                                        <input type="password" name="confirmPassword" class="form-control" minlength="6" required/>
+                                    </div>
+                                    <div class="col-12 text-end">
+                                        <button type="submit" class="btn btn-accent">Change Password</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category Management -->
+                <div class="col-12">
+                    <div class="navy-card">
+                        <div class="card-header-navy">
+                            <h6 class="mb-0 fw-bold text-light">
+                                <i class="bi bi-tags text-info me-2"></i>Product Categories
+                            </h6>
+                        </div>
+                        <div class="card-body-navy">
+                            <form th:action="@{/settings/categories/add}" method="post" class="row g-2 mb-4">
+                                <div class="col-md-4">
+                                    <input type="text" name="name" class="form-control" placeholder="New category name *" required/>
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="text" name="description" class="form-control" placeholder="Category description (optional)"/>
+                                </div>
+                                <div class="col-md-2">
+                                    <button type="submit" class="btn btn-accent w-100">Add Category</button>
+                                </div>
+                            </form>
+
+                            <div class="table-responsive">
+                                <table class="table table-navy table-hover">
+                                    <thead>
+                                    <tr>
+                                        <th>Category Name</th>
+                                        <th>Description</th>
+                                        <th class="text-end">Actions</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="cat : ${categories}">
+                                        <td class="fw-semibold text-light" th:text="${cat.name}">Category</td>
+                                        <td class="text-secondary" th:text="${cat.description}">Description</td>
+                                        <td class="text-end text-nowrap">
+                                            <form th:action="@{/settings/categories/delete/{id}(id=${cat.id})}" method="post" class="d-inline"
+                                                  onsubmit="return confirm('Delete this category?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash"></i> Delete
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Invoice')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Tax Invoice')}"></header>
+
+        <main class="page-wrapper">
+            <!-- Toolbar -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 no-print">
+                <div class="d-flex gap-2">
+                    <a th:href="@{/sales}" class="btn btn-outline-navy">
+                        <i class="bi bi-arrow-left me-1"></i> All Sales
+                    </a>
+                    <a th:href="@{/billing}" class="btn btn-outline-navy">
+                        <i class="bi bi-plus-lg me-1"></i> New Sale
+                    </a>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" onclick="window.print()" class="btn btn-outline-navy">
+                        <i class="bi bi-printer me-1"></i> Print Invoice
+                    </button>
+                    <a th:href="@{/sales/{id}/invoice/pdf(id=${sale.id})}" class="btn btn-accent">
+                        <i class="bi bi-download me-1"></i> Download PDF
+                    </a>
+                </div>
+            </div>
+
+            <!-- Printable Invoice Card -->
+            <div class="navy-card invoice-paper mx-auto" style="max-width: 860px;">
+                <div class="card-body-navy p-4 p-md-5">
+                    <div class="row justify-content-between align-items-start pb-4 mb-4 border-bottom border-secondary border-opacity-25">
+                        <div class="col-md-7">
+                            <h3 class="fw-bold mb-1" th:text="${storeSettings.storeName}">NexaMart Retail</h3>
+                            <div class="text-secondary small" th:text="${storeSettings.tagline}">Tagline</div>
+                            <div class="text-secondary small mt-2" th:text="${storeSettings.address}">Address</div>
+                            <div class="text-secondary small">
+                                Phone: <span th:text="${storeSettings.phone}">Phone</span> &nbsp;|&nbsp;
+                                GSTIN / Tax ID: <span th:text="${storeSettings.taxId}">Tax ID</span>
+                            </div>
+                        </div>
+                        <div class="col-md-5 text-md-end mt-3 mt-md-0">
+                            <span class="badge badge-soft-blue fs-6 mb-2">TAX INVOICE</span>
+                            <div class="fw-bold fs-5" th:text="${sale.invoiceNumber}">INV-001</div>
+                            <div class="small text-secondary"
+                                 th:text="'Date: ' + ${#temporals.format(sale.saleDate, 'dd MMM yyyy, hh:mm a')}">Date</div>
+                            <div class="small text-secondary">
+                                Payment: <strong th:text="${sale.paymentMethod.displayName}">Cash</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-3 mb-4" style="background: rgba(59, 130, 246, 0.08); border: 1px solid var(--border-color);">
+                        <div class="small text-uppercase text-secondary fw-semibold mb-1">Billed To</div>
+                        <div class="fw-bold fs-6" th:text="${sale.customerName}">Customer Name</div>
+                        <div th:if="${sale.customer != null}" class="small text-secondary">
+                            <span th:text="${sale.customer.phoneNumber}">Phone</span>
+                            <span th:if="${sale.customer.email != null and !sale.customer.email.isEmpty()}"
+                                  th:text="' | ' + ${sale.customer.email}"></span>
+                            <div th:if="${sale.customer.address != null and !sale.customer.address.isEmpty()}"
+                                 th:text="${sale.customer.address}">Address</div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive mb-4">
+                        <table class="table table-navy">
+                            <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Product ID</th>
+                                <th>Item Description</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-end">Qty</th>
+                                <th class="text-end">Line Total</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item, iter : ${sale.items}">
+                                <td th:text="${iter.index + 1}">1</td>
+                                <td><code th:text="${item.productCode}">PRD-1001</code></td>
+                                <td class="fw-semibold" th:text="${item.productName}">Product</td>
+                                <td class="text-end tabular-nums"
+                                    th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(item.unitPrice, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                                <td class="text-end tabular-nums" th:text="${item.quantity}">1</td>
+                                <td class="text-end tabular-nums fw-semibold"
+                                    th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(item.lineTotal, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="row justify-content-end">
+                        <div class="col-md-5">
+                            <div class="p-3 rounded-3" style="border: 1px solid var(--border-color);">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-secondary">Subtotal</span>
+                                    <span class="tabular-nums fw-semibold"
+                                          th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(sale.subtotal, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-secondary" th:text="'GST / Tax (' + ${sale.taxRate} + '%)'">GST</span>
+                                    <span class="tabular-nums fw-semibold"
+                                          th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(sale.taxAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                                </div>
+                                <div class="d-flex justify-content-between pt-2 border-top border-secondary border-opacity-25 fs-5 fw-bold">
+                                    <span>Grand Total</span>
+                                    <span class="text-info tabular-nums"
+                                          th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(sale.totalAmount, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div th:if="${sale.notes != null and !sale.notes.isEmpty()}" class="mt-4 small text-secondary">
+                        <strong>Notes:</strong> <span th:text="${sale.notes}">Notes</span>
+                    </div>
+
+                    <div class="text-center text-secondary small mt-5 pt-3 border-top border-secondary border-opacity-25">
+                        Thank you for shopping with <span th:text="${storeSettings.storeName}">us</span>!
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Billing / POS')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Billing & Point of Sale (POS)')}"></header>
+
+        <main class="page-wrapper">
+            <div id="posAlertBox" class="alert d-none border-0 mb-3" role="alert"></div>
+
+            <div class="row g-4">
+                <!-- Left: Product Picker -->
+                <div class="col-12 col-xl-7">
+                    <div class="navy-card h-100">
+                        <div class="card-header-navy flex-wrap">
+                            <h6 class="mb-0 fw-bold text-light">
+                                <i class="bi bi-grid-3x3-gap text-primary me-2"></i>Select Products
+                            </h6>
+                            <div class="d-flex gap-2 flex-grow-1 justify-content-end" style="max-width: 480px;">
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                    <input type="text" id="posSearchInput" class="form-control"
+                                           placeholder="Search name or Product ID..."/>
+                                </div>
+                                <select id="posCategoryFilter" class="form-select form-select-sm" style="max-width: 170px;">
+                                    <option value="">All Categories</option>
+                                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="card-body-navy" style="max-height: 680px; overflow-y: auto;">
+                            <div class="row g-3" id="posProductGrid">
+                                <div class="col-12 col-sm-6 col-md-4" th:each="p : ${products}">
+                                    <div class="pos-product-card"
+                                         th:classappend="${p.outOfStock} ? 'disabled' : ''"
+                                         th:data-id="${p.id}"
+                                         th:data-code="${p.productCode}"
+                                         th:data-name="${p.name}"
+                                         th:data-category-id="${p.category.id}"
+                                         th:data-category-name="${p.category.name}"
+                                         th:data-price="${p.sellingPrice}"
+                                         th:data-stock="${p.availableQuantity}">
+                                        <div>
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <code class="small text-info" th:text="${p.productCode}">PRD-1001</code>
+                                                <span th:if="${p.outOfStock}" class="badge badge-soft-danger" style="font-size: 0.68rem;">Out</span>
+                                                <span th:if="${p.lowStock}" class="badge badge-soft-warning" style="font-size: 0.68rem;"
+                                                      th:text="${p.availableQuantity} + ' left'">3 left</span>
+                                                <span th:if="${!p.alertNeeded}" class="badge badge-soft-success" style="font-size: 0.68rem;"
+                                                      th:text="${p.availableQuantity} + ' in stock'">20 in stock</span>
+                                            </div>
+                                            <div class="fw-semibold text-light small mb-1" th:text="${p.name}">Product Name</div>
+                                            <div class="text-secondary" style="font-size: 0.74rem;" th:text="${p.category.name}">Category</div>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top border-secondary border-opacity-25">
+                                            <span class="fw-bold text-info tabular-nums"
+                                                  th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(p.sellingPrice, 1, 'COMMA', 2, 'POINT')}">0.00</span>
+                                            <span class="btn btn-sm btn-outline-navy py-0 px-2" th:if="${!p.outOfStock}">
+                                                <i class="bi bi-plus"></i> Add
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div id="posNoProductsMsg" class="text-center text-secondary py-5 d-none">
+                                No matching products found.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Shopping Cart & Checkout -->
+                <div class="col-12 col-xl-5">
+                    <div class="navy-card">
+                        <div class="card-header-navy">
+                            <div>
+                                <h6 class="mb-0 fw-bold text-light">
+                                    <i class="bi bi-cart3 text-info me-2"></i>Current Bill
+                                </h6>
+                                <small class="text-secondary">Next Invoice: <code class="text-info" th:text="${nextInvoiceNumber}">INV-001</code></small>
+                            </div>
+                            <button type="button" id="clearCartBtn" class="btn btn-outline-navy btn-sm">
+                                <i class="bi bi-trash me-1"></i> Clear
+                            </button>
+                        </div>
+
+                        <div class="card-body-navy">
+                            <!-- Customer Selection -->
+                            <div class="mb-3">
+                                <label class="form-label d-flex justify-content-between align-items-center">
+                                    <span>Customer</span>
+                                    <button type="button" class="btn btn-link btn-sm text-info p-0 text-decoration-none"
+                                            data-bs-toggle="modal" data-bs-target="#quickCustomerModal">
+                                        <i class="bi bi-person-plus me-1"></i>New Customer
+                                    </button>
+                                </label>
+                                <select id="posCustomerSelect" class="form-select">
+                                    <option value="">Walk-in Customer</option>
+                                    <option th:each="c : ${customers}"
+                                            th:value="${c.id}"
+                                            th:text="${c.fullName + ' (' + c.phoneNumber + ')'}">Customer</option>
+                                </select>
+                            </div>
+
+                            <!-- Cart Items -->
+                            <div class="table-responsive mb-3" style="max-height: 270px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: 12px;">
+                                <table class="table table-navy table-sm align-middle">
+                                    <thead>
+                                    <tr>
+                                        <th>Item</th>
+                                        <th class="text-center" style="width: 125px;">Qty</th>
+                                        <th class="text-end">Total</th>
+                                        <th></th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="cartTableBody">
+                                    <tr id="emptyCartRow">
+                                        <td colspan="4" class="text-center text-secondary py-4">
+                                            Click any product on the left to add it to the cart.
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Tax & Payment Method -->
+                            <div class="row g-3 mb-3">
+                                <div class="col-5">
+                                    <label for="posTaxRate" class="form-label">GST / Tax (%)</label>
+                                    <input type="number" id="posTaxRate" class="form-control" min="0" max="100" step="0.5"
+                                           th:value="${storeSettings.defaultTaxRate}"/>
+                                </div>
+                                <div class="col-7">
+                                    <label class="form-label">Payment Method</label>
+                                    <div class="btn-group w-100" role="group">
+                                        <th:block th:each="pm, iter : ${paymentMethods}">
+                                            <input type="radio" class="btn-check" name="paymentMethod"
+                                                   th:id="'pm_' + ${pm.name()}" th:value="${pm.name()}"
+                                                   th:checked="${iter.index == 0}"/>
+                                            <label class="btn btn-outline-navy btn-sm py-2"
+                                                   th:for="'pm_' + ${pm.name()}"
+                                                   th:text="${pm.displayName}">Cash</label>
+                                        </th:block>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="posNotes" class="form-label">Bill Notes (Optional)</label>
+                                <input type="text" id="posNotes" class="form-control form-control-sm"
+                                       placeholder="Optional remarks or reference"/>
+                            </div>
+
+                            <!-- Totals Summary -->
+                            <div class="p-3 rounded-3 mb-3" style="background: #080f1f; border: 1px solid var(--border-color);">
+                                <div class="d-flex justify-content-between text-secondary small mb-1">
+                                    <span>Subtotal</span>
+                                    <span id="cartSubtotal" class="tabular-nums text-light fw-semibold">0.00</span>
+                                </div>
+                                <div class="d-flex justify-content-between text-secondary small mb-2">
+                                    <span>GST / Tax (<span id="cartTaxRateLabel">0</span>%)</span>
+                                    <span id="cartTaxAmount" class="tabular-nums text-light fw-semibold">0.00</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center pt-2 border-top border-secondary border-opacity-25">
+                                    <span class="fw-bold text-light">Grand Total</span>
+                                    <span id="cartGrandTotal" class="fs-4 fw-bold text-info tabular-nums">0.00</span>
+                                </div>
+                            </div>
+
+                            <button type="button" id="checkoutBtn" class="btn btn-accent w-100 py-2 fs-6">
+                                <i class="bi bi-check2-circle me-2"></i>Complete Sale &amp; Generate Invoice
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Quick New Customer Modal -->
+<div class="modal fade" id="quickCustomerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold"><i class="bi bi-person-plus text-info me-2"></i>Quick Add Customer</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="quickCustError" class="alert alert-danger d-none py-2 small"></div>
+                <div class="mb-3">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" id="qcFullName" class="form-control" required placeholder="Customer full name"/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Phone Number *</label>
+                    <input type="text" id="qcPhone" class="form-control" required placeholder="10-digit mobile number"/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="qcEmail" class="form-control" placeholder="Optional email"/>
+                </div>
+                <div>
+                    <label class="form-label">Address</label>
+                    <input type="text" id="qcAddress" class="form-control" placeholder="Optional address"/>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="saveQuickCustomerBtn" class="btn btn-accent">Add &amp; Select</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:inline="javascript">
+    window.POS_CURRENCY = /*[[${storeSettings.currencySymbol}]]*/ '₹';
+</script>
+<script th:src="@{/js/billing.js}"></script>
+</body>
+</html>

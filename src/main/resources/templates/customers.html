@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customers')}"></head>
+<body>
+<div class="app-wrapper">
+    <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+    <div th:replace="~{fragments/layout :: backdrop}"></div>
+
+    <div class="main-content">
+        <header th:replace="~{fragments/layout :: topbar('Customer Management')}"></header>
+
+        <main class="page-wrapper">
+            <div th:replace="~{fragments/layout :: flashMessages}"></div>
+
+            <!-- Search & Add Bar -->
+            <div class="navy-card mb-4">
+                <div class="card-body-navy">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-12 col-md-7">
+                            <form th:action="@{/customers}" method="get" class="d-flex gap-2">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                                    <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                                           placeholder="Search by customer ID, name, phone, or email..."/>
+                                </div>
+                                <button type="submit" class="btn btn-accent">Search</button>
+                                <a th:if="${keyword != null and !keyword.isEmpty()}" th:href="@{/customers}"
+                                   class="btn btn-outline-navy">Reset</a>
+                            </form>
+                        </div>
+                        <div class="col-12 col-md-5 text-md-end">
+                            <button type="button" class="btn btn-accent" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
+                                <i class="bi bi-person-plus me-1"></i> Add Customer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customers Table -->
+            <div class="navy-card">
+                <div class="card-header-navy">
+                    <h6 class="mb-0 fw-bold text-light">
+                        <i class="bi bi-people text-primary me-2"></i>Registered Customers
+                        <span class="badge badge-soft-blue ms-2" th:text="${#lists.size(customers)}">0</span>
+                    </h6>
+                </div>
+                <div class="card-body-navy p-0">
+                    <div class="table-responsive">
+                        <table class="table table-navy table-hover">
+                            <thead>
+                            <tr>
+                                <th>Customer ID</th>
+                                <th>Full Name</th>
+                                <th>Phone Number</th>
+                                <th>Email</th>
+                                <th>Address</th>
+                                <th class="text-end">Orders</th>
+                                <th class="text-end">Total Spent</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:if="${#lists.isEmpty(customers)}">
+                                <td colspan="8" class="text-center text-secondary py-5">No customers found.</td>
+                            </tr>
+                            <tr th:each="c : ${customers}">
+                                <td><code class="text-info" th:text="${c.customerCode}">CUST-1001</code></td>
+                                <td>
+                                    <a th:href="@{/customers/{id}(id=${c.id})}"
+                                       class="fw-semibold text-light text-decoration-none"
+                                       th:text="${c.fullName}">Full Name</a>
+                                </td>
+                                <td th:text="${c.phoneNumber}">Phone</td>
+                                <td class="text-secondary" th:text="${c.email != null and !c.email.isEmpty()} ? ${c.email} : '-'">Email</td>
+                                <td class="small text-secondary text-truncate" style="max-width: 220px;"
+                                    th:text="${c.address != null and !c.address.isEmpty()} ? ${c.address} : '-'">Address</td>
+                                <td class="text-end tabular-nums">
+                                    <span class="badge badge-soft-blue"
+                                          th:text="${orderCounts.get(c.id) != null ? orderCounts.get(c.id) : 0}">0</span>
+                                </td>
+                                <td class="text-end tabular-nums fw-semibold text-light"
+                                    th:text="${storeSettings.currencySymbol} + ${#numbers.formatDecimal(totalSpentMap.get(c.id) != null ? totalSpentMap.get(c.id) : 0, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                                <td class="text-end text-nowrap">
+                                    <a th:href="@{/customers/{id}(id=${c.id})}" class="btn btn-sm btn-outline-navy me-1" title="Purchase History">
+                                        <i class="bi bi-clock-history"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-outline-navy me-1 edit-cust-btn"
+                                            data-bs-toggle="modal" data-bs-target="#editCustomerModal"
+                                            th:data-id="${c.id}"
+                                            th:data-name="${c.fullName}"
+                                            th:data-phone="${c.phoneNumber}"
+                                            th:data-email="${c.email}"
+                                            th:data-address="${c.address}">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </button>
+                                    <form th:action="@{/customers/delete/{id}(id=${c.id})}" method="post" class="d-inline"
+                                          onsubmit="return confirm('Delete this customer?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Add Customer Modal -->
+<div class="modal fade" id="addCustomerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form th:action="@{/customers/save}" method="post" th:object="${newCustomer}">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-person-plus text-primary me-2"></i>Add Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" th:field="*{fullName}" class="form-control" required placeholder="Customer full name"/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number *</label>
+                        <input type="text" th:field="*{phoneNumber}" class="form-control" required placeholder="Phone number"/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" th:field="*{email}" class="form-control" placeholder="customer@example.com"/>
+                    </div>
+                    <div>
+                        <label class="form-label">Address</label>
+                        <textarea th:field="*{address}" class="form-control" rows="2" placeholder="Street, city, PIN code"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-accent">Save Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Customer Modal -->
+<div class="modal fade" id="editCustomerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="editCustomerForm" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square text-info me-2"></i>Edit Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" id="editCustName" name="fullName" class="form-control" required/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number *</label>
+                        <input type="text" id="editCustPhone" name="phoneNumber" class="form-control" required/>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" id="editCustEmail" name="email" class="form-control"/>
+                    </div>
+                    <div>
+                        <label class="form-label">Address</label>
+                        <textarea id="editCustAddress" name="address" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-navy" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-accent">Update Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script>
+    document.querySelectorAll('.edit-cust-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.getElementById('editCustomerForm').action = `/customers/update/${btn.dataset.id}`;
+            document.getElementById('editCustName').value = btn.dataset.name || '';
+            document.getElementById('editCustPhone').value = btn.dataset.phone || '';
+            document.getElementById('editCustEmail').value = btn.dataset.email || '';
+            document.getElementById('editCustAddress').value = btn.dataset.address || '';
+        });
+    });
+</script>
+</body>
+</html>
