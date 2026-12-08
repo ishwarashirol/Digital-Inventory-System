@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class CategoryService {
@@ -24,7 +25,8 @@ public class CategoryService {
     }
 
     public Category findById(Long id) {
-        return categoryRepository.findById(id)
+        Long nonNullId = Objects.requireNonNull(id, "Category ID is required");
+        return categoryRepository.findById(nonNullId)
                 .orElseThrow(() -> new IllegalArgumentException("Category not found with ID: " + id));
     }
 
@@ -61,6 +63,6 @@ public class CategoryService {
         if (productRepository.existsByCategoryId(id)) {
             throw new IllegalStateException("Cannot delete category '" + existing.getName() + "' because products are assigned to it.");
         }
-        categoryRepository.delete(existing);
+        categoryRepository.delete(Objects.requireNonNull(existing));
     }
 }

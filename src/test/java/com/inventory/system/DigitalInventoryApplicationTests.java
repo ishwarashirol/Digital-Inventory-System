@@ -15,12 +15,12 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -80,7 +80,7 @@ class DigitalInventoryApplicationTests {
                 "/sales", "/customers", "/analytics", "/alerts", "/settings"
         };
         for (String route : routes) {
-            mockMvc.perform(get(route))
+            mockMvc.perform(get(Objects.requireNonNull(route)))
                     .andExpect(status().isOk());
         }
     }
@@ -127,9 +127,9 @@ class DigitalInventoryApplicationTests {
         checkoutReq.setItems(List.of(itemReq));
 
         String responseBody = mockMvc.perform(post("/api/billing/checkout")
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(checkoutReq)))
+                        .with(Objects.requireNonNull(csrf()))
+                        .contentType(Objects.requireNonNull(MediaType.APPLICATION_JSON))
+                        .content(Objects.requireNonNull(objectMapper.writeValueAsString(checkoutReq))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
                 .andReturn().getResponse().getContentAsString();
@@ -151,7 +151,7 @@ class DigitalInventoryApplicationTests {
 
         byte[] pdfBytes = mockMvc.perform(get("/sales/" + saleId + "/invoice/pdf"))
                 .andExpect(status().isOk())
-                .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+                .andExpect(content().contentType(Objects.requireNonNull(MediaType.APPLICATION_PDF)))
                 .andReturn().getResponse().getContentAsByteArray();
         assertThat(pdfBytes.length).isGreaterThan(500);
 
@@ -165,9 +165,9 @@ class DigitalInventoryApplicationTests {
         badCheckout.setItems(List.of(overReq));
 
         mockMvc.perform(post("/api/billing/checkout")
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(badCheckout)))
+                        .with(Objects.requireNonNull(csrf()))
+                        .contentType(Objects.requireNonNull(MediaType.APPLICATION_JSON))
+                        .content(Objects.requireNonNull(objectMapper.writeValueAsString(badCheckout))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false));
     }

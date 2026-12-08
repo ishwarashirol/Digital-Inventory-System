@@ -15,7 +15,6 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 public class AnalyticsService {
@@ -72,8 +71,9 @@ public class AnalyticsService {
         for (Sale sale : rangeSales) {
             totalRevenue = totalRevenue.add(sale.getTotalAmount());
             totalTax = totalTax.add(sale.getTaxAmount());
-            paymentTotals.merge(sale.getPaymentMethod(), sale.getTotalAmount(), BigDecimal::add);
-            paymentCounts.merge(sale.getPaymentMethod(), 1L, Long::sum);
+            PaymentMethod pm = sale.getPaymentMethod();
+            paymentTotals.put(pm, paymentTotals.get(pm).add(sale.getTotalAmount()));
+            paymentCounts.put(pm, paymentCounts.get(pm) + 1L);
 
             for (SaleItem item : sale.getItems()) {
                 totalItemsSold += item.getQuantity();
@@ -84,7 +84,8 @@ public class AnalyticsService {
                 String catName = (item.getProduct() != null && item.getProduct().getCategory() != null)
                         ? item.getProduct().getCategory().getName()
                         : "General";
-                categoryRevenue.merge(catName, item.getLineTotal(), BigDecimal::add);
+                categoryRevenue.put(catName,
+                        categoryRevenue.getOrDefault(catName, BigDecimal.ZERO).add(item.getLineTotal()));
 
                 String key = item.getProductCode();
                 ProductSalesRow row = productSalesMap.computeIfAbsent(key, k -> new ProductSalesRow(
@@ -105,14 +106,14 @@ public class AnalyticsService {
                 ? totalRevenue.divide(BigDecimal.valueOf(totalTransactions), 2, RoundingMode.HALF_UP)
                 : BigDecimal.ZERO;
 
-        List<ProductSalesRow> productAnalysis = productSalesMap.values().stream()
-                .sorted(Comparator.comparing(ProductSalesRow::getRevenue).reversed())
-                .collect(Collectors.toList());
+        List<ProductSalesRow> productAnalysis = new ArrayList<>(productSalesMap.values());
+        productAnalysis.sort((a, b) -> b.getRevenue().compareTo(a.getRevenue()));
 
-        List<ProductSalesRow> bestSellingProducts = productSalesMap.values().stream()
-                .sorted(Comparator.comparingInt(ProductSalesRow::getQuantitySold).reversed())
-                .limit(6)
-                .collect(Collectors.toList());
+        List<ProductSalesRow> bestSellingProducts = new ArrayList<>(productSalesMap.values());
+        bestSellingProducts.sort((a, b) -> Integer.compare(b.getQuantitySold(), a.getQuantitySold()));
+        if (bestSellingProducts.size() > 6) {
+            bestSellingProducts = bestSellingProducts.subList(0, 6);
+        }
 
         // Trend chart series (daily if <= 45 days, else monthly)
         List<String> trendLabels = new ArrayList<>();
@@ -163,15 +164,14 @@ public class AnalyticsService {
         List<BigDecimal> categoryValues = new ArrayList<>(categoryRevenue.values());
 
         // Payment chart lists
-        List<String> paymentLabels = Arrays.stream(PaymentMethod.values())
-                .map(PaymentMethod::getDisplayName)
-                .collect(Collectors.toList());
-        List<BigDecimal> paymentValues = Arrays.stream(PaymentMethod.values())
-                .map(paymentTotals::get)
-                .collect(Collectors.toList());
-        List<Long> paymentCountList = Arrays.stream(PaymentMethod.values())
-                .map(paymentCounts::get)
-                .collect(Collectors.toList());
+        List<String> paymentLabels = new ArrayList<>();
+        List<BigDecimal> paymentValues = new ArrayList<>();
+        List<Long> paymentCountList = new ArrayList<>();
+        for (PaymentMethod pm : PaymentMethod.values()) {
+            paymentLabels.add(pm.getDisplayName());
+            paymentValues.add(paymentTotals.get(pm));
+            paymentCountList.add(paymentCounts.get(pm));
+        }
 
         return new AnalyticsReport(
                 startDate,

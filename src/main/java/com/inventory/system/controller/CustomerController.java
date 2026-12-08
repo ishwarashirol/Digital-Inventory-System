@@ -98,9 +98,10 @@ public class CustomerController {
     public String customerDetails(@PathVariable Long id, Model model) {
         Customer customer = customerService.findById(id);
         List<Sale> purchases = customerService.getPurchaseHistory(id);
-        BigDecimal totalSpent = purchases.stream()
-                .map(Sale::getTotalAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalSpent = BigDecimal.ZERO;
+        for (Sale purchase : purchases) {
+            totalSpent = totalSpent.add(purchase.getTotalAmount());
+        }
 
         model.addAttribute("customer", customer);
         model.addAttribute("purchases", purchases);

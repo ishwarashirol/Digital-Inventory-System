@@ -10,7 +10,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -80,7 +79,7 @@ public class DataInitializer implements CommandLineRunner {
         Product p2 = productRepository.save(new Product("PRD-1002", "Sunflower Cooking Oil (1 L)", groceries,
                 "Refined light sunflower oil pouch",
                 new BigDecimal("118.00"), new BigDecimal("145.00"), 45, 12));
-        Product p3 = productRepository.save(new Product("PRD-1003", "Toor Dal Premium (1 kg)", groceries,
+        productRepository.save(new Product("PRD-1003", "Toor Dal Premium (1 kg)", groceries,
                 "Unpolished yellow pigeon peas",
                 new BigDecimal("135.00"), new BigDecimal("168.00"), 8, 10)); // Low stock
         Product p4 = productRepository.save(new Product("PRD-1004", "Classic Filter Coffee (250 g)", beverages,
@@ -98,7 +97,7 @@ public class DataInitializer implements CommandLineRunner {
         Product p8 = productRepository.save(new Product("PRD-1008", "Classmate A4 Notebook (240p)", stationery,
                 "Single-ruled spiral bound A4 register",
                 new BigDecimal("58.00"), new BigDecimal("85.00"), 64, 15));
-        Product p9 = productRepository.save(new Product("PRD-1009", "Gel Pen Value Pack (10 pcs)", stationery,
+        productRepository.save(new Product("PRD-1009", "Gel Pen Value Pack (10 pcs)", stationery,
                 "Smooth blue ink 0.5mm gel pens",
                 new BigDecimal("65.00"), new BigDecimal("100.00"), 0, 10)); // Out of stock
         Product p10 = productRepository.save(new Product("PRD-1010", "Herbal Bath Soap (Pack of 4)", personalCare,

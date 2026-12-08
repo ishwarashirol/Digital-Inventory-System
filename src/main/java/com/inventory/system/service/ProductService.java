@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -49,7 +50,8 @@ public class ProductService {
     }
 
     public Product findById(Long id) {
-        return productRepository.findById(id)
+        Long nonNullId = Objects.requireNonNull(id, "Product ID is required");
+        return productRepository.findById(nonNullId)
                 .orElseThrow(() -> new IllegalArgumentException("Product not found with ID: " + id));
     }
 
@@ -150,7 +152,7 @@ public class ProductService {
             throw new IllegalStateException("Cannot delete '" + existing.getName()
                     + "' because it appears in completed sales invoices. Adjust its stock to 0 instead.");
         }
-        productRepository.delete(existing);
+        productRepository.delete(Objects.requireNonNull(existing));
     }
 
     private void validatePricesAndQuantities(BigDecimal purchasePrice, BigDecimal sellingPrice,

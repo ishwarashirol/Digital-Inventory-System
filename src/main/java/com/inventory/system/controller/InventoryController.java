@@ -30,10 +30,13 @@ public class InventoryController {
                                 Model model) {
         List<Product> products = productService.searchProducts(keyword, categoryId, stockFilter);
 
-        long totalUnits = products.stream().mapToLong(Product::getAvailableQuantity).sum();
-        BigDecimal totalStockValue = products.stream()
-                .map(p -> p.getPurchasePrice().multiply(BigDecimal.valueOf(p.getAvailableQuantity())))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        long totalUnits = 0;
+        BigDecimal totalStockValue = BigDecimal.ZERO;
+        for (Product product : products) {
+            totalUnits += product.getAvailableQuantity();
+            totalStockValue = totalStockValue.add(
+                    product.getPurchasePrice().multiply(BigDecimal.valueOf(product.getAvailableQuantity())));
+        }
 
         model.addAttribute("products", products);
         model.addAttribute("categories", categoryService.findAll());

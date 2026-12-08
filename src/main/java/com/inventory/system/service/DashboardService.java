@@ -16,7 +16,6 @@ import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 public class DashboardService {
@@ -136,10 +135,9 @@ public class DashboardService {
             stat.setQuantitySold(stat.getQuantitySold() + item.getQuantity());
             stat.setRevenue(stat.getRevenue().add(item.getLineTotal()));
         }
-        return map.values().stream()
-                .sorted(Comparator.comparingInt(TopProductStat::getQuantitySold).reversed())
-                .limit(limit)
-                .collect(Collectors.toList());
+        List<TopProductStat> sorted = new ArrayList<>(map.values());
+        sorted.sort((a, b) -> Integer.compare(b.getQuantitySold(), a.getQuantitySold()));
+        return sorted.size() > limit ? sorted.subList(0, limit) : sorted;
     }
 
     public static class TopProductStat {

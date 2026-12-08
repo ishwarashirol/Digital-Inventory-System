@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 
 @Controller
 @RequestMapping("/sales")
@@ -44,9 +45,10 @@ public class SaleController {
                             @RequestParam(required = false) PaymentMethod paymentMethod,
                             Model model) {
         List<Sale> sales = saleService.searchSales(invoice, fromDate, toDate, paymentMethod);
-        BigDecimal filteredTotal = sales.stream()
-                .map(Sale::getTotalAmount)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal filteredTotal = BigDecimal.ZERO;
+        for (Sale sale : sales) {
+            filteredTotal = filteredTotal.add(sale.getTotalAmount());
+        }
 
         model.addAttribute("sales", sales);
         model.addAttribute("filteredTotal", filteredTotal);
@@ -76,7 +78,7 @@ public class SaleController {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         "attachment; filename=\"" + sale.getInvoiceNumber() + ".pdf\"")
-                .contentType(MediaType.APPLICATION_PDF)
+                .contentType(Objects.requireNonNull(MediaType.APPLICATION_PDF))
                 .body(pdfBytes);
     }
 }

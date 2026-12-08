@@ -16,6 +16,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Service
 public class SaleService {
@@ -42,7 +43,8 @@ public class SaleService {
     }
 
     public Sale findById(Long id) {
-        return saleRepository.findById(id)
+        Long nonNullId = Objects.requireNonNull(id, "Sale ID is required");
+        return saleRepository.findById(nonNullId)
                 .orElseThrow(() -> new IllegalArgumentException("Invoice/Sale not found with ID: " + id));
     }
 
@@ -80,7 +82,8 @@ public class SaleService {
             if (itemReq.getProductId() == null || itemReq.getQuantity() == null || itemReq.getQuantity() <= 0) {
                 throw new IllegalArgumentException("All cart items must have a valid product and quantity of at least 1.");
             }
-            mergedQuantities.merge(itemReq.getProductId(), itemReq.getQuantity(), Integer::sum);
+            Long productId = itemReq.getProductId();
+            mergedQuantities.put(productId, mergedQuantities.getOrDefault(productId, 0) + itemReq.getQuantity());
         }
 
         Sale sale = new Sale();
@@ -91,7 +94,8 @@ public class SaleService {
         sale.setNotes(request.getNotes() != null ? request.getNotes().trim() : "");
 
         if (request.getCustomerId() != null) {
-            Customer customer = customerRepository.findById(request.getCustomerId())
+            Long customerId = Objects.requireNonNull(request.getCustomerId());
+            Customer customer = customerRepository.findById(customerId)
                     .orElseThrow(() -> new IllegalArgumentException("Selected customer not found."));
             sale.setCustomer(customer);
             sale.setCustomerName(customer.getFullName());

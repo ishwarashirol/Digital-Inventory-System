@@ -62,7 +62,13 @@ public class Sale {
 
     @Transient
     public int getTotalItemCount() {
-        return items.stream().mapToInt(SaleItem::getQuantity).sum();
+        int total = 0;
+        for (SaleItem item : items) {
+            if (item.getQuantity() != null) {
+                total += item.getQuantity();
+            }
+        }
+        return total;
     }
 
     public Long getId() {

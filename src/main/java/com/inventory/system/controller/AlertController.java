@@ -22,8 +22,15 @@ public class AlertController {
     @GetMapping
     public String lowStockAlerts(Model model) {
         List<Product> alertProducts = productService.findLowAndOutOfStockProducts();
-        long outOfStockCount = alertProducts.stream().filter(Product::isOutOfStock).count();
-        long lowStockOnlyCount = alertProducts.stream().filter(Product::isLowStock).count();
+        long outOfStockCount = 0;
+        long lowStockOnlyCount = 0;
+        for (Product product : alertProducts) {
+            if (product.isOutOfStock()) {
+                outOfStockCount++;
+            } else if (product.isLowStock()) {
+                lowStockOnlyCount++;
+            }
+        }
 
         model.addAttribute("alertProducts", alertProducts);
         model.addAttribute("outOfStockCount", outOfStockCount);

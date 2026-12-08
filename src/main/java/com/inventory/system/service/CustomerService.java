@@ -11,6 +11,7 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Service
 public class CustomerService {
@@ -32,7 +33,8 @@ public class CustomerService {
     }
 
     public Customer findById(Long id) {
-        return customerRepository.findById(id)
+        Long nonNullId = Objects.requireNonNull(id, "Customer ID is required");
+        return customerRepository.findById(nonNullId)
                 .orElseThrow(() -> new IllegalArgumentException("Customer not found with ID: " + id));
     }
 
@@ -70,7 +72,7 @@ public class CustomerService {
             throw new IllegalStateException("Cannot delete customer '" + existing.getFullName()
                     + "' because they have recorded sales invoices.");
         }
-        customerRepository.delete(existing);
+        customerRepository.delete(Objects.requireNonNull(existing));
     }
 
     public List<Sale> getPurchaseHistory(Long customerId) {
@@ -81,7 +83,8 @@ public class CustomerService {
         Map<Long, Long> counts = new HashMap<>();
         for (Sale sale : saleRepository.findAll()) {
             if (sale.getCustomer() != null) {
-                counts.merge(sale.getCustomer().getId(), 1L, Long::sum);
+                Long customerId = sale.getCustomer().getId();
+                counts.put(customerId, counts.getOrDefault(customerId, 0L) + 1L);
             }
         }
         return counts;
@@ -91,7 +94,8 @@ public class CustomerService {
         Map<Long, BigDecimal> totals = new HashMap<>();
         for (Sale sale : saleRepository.findAll()) {
             if (sale.getCustomer() != null) {
-                totals.merge(sale.getCustomer().getId(), sale.getTotalAmount(), BigDecimal::add);
+                Long customerId = sale.getCustomer().getId();
+                totals.put(customerId, totals.getOrDefault(customerId, BigDecimal.ZERO).add(sale.getTotalAmount()));
             }
         }
         return totals;

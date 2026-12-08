@@ -2,7 +2,6 @@ package com.inventory.system.controller;
 
 import com.inventory.system.model.Customer;
 import com.inventory.system.model.PaymentMethod;
-import com.inventory.system.model.Product;
 import com.inventory.system.model.Sale;
 import com.inventory.system.service.CategoryService;
 import com.inventory.system.service.CustomerService;
