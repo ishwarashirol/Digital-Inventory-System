@@ -1,0 +1,97 @@
+// Prisma Schema - SQLite Default (Zero Setup & Persistent Local File DB)
+// To switch to Neon PostgreSQL, copy prisma/schema.postgresql.prisma over this file
+// and update DATABASE_URL in .env.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  passwordHash String
+  fullName     String
+  email        String   @default("")
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+}
+
+model StoreSettings {
+  id             Int    @id @default(1)
+  storeName      String @default("NexaMart Retail & Inventory")
+  tagline        String @default("Quality Goods & Smart Billing")
+  address        String @default("12 MG Road, Tech Park Market, Bengaluru - 560001")
+  phone          String @default("+91 98765 43210")
+  email          String @default("billing@nexamart.local")
+  taxId          String @default("29ABCDE1234F1Z5")
+  defaultTaxRate Float  @default(5)
+  currencySymbol String @default("₹")
+}
+
+model Category {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique
+  description String    @default("")
+  products    Product[]
+}
+
+model Product {
+  id                Int        @id @default(autoincrement())
+  productCode       String     @unique
+  name              String
+  categoryId        Int
+  category          Category   @relation(fields: [categoryId], references: [id])
+  description       String     @default("")
+  purchasePrice     Float
+  sellingPrice      Float
+  availableQuantity Int        @default(0)
+  minimumStockLevel Int        @default(5)
+  dateAdded         DateTime   @default(now())
+  saleItems         SaleItem[]
+}
+
+model Customer {
+  id           Int      @id @default(autoincrement())
+  customerCode String   @unique
+  fullName     String
+  phoneNumber  String
+  email        String   @default("")
+  address      String   @default("")
+  createdAt    DateTime @default(now())
+  sales        Sale[]
+}
+
+model Sale {
+  id            Int        @id @default(autoincrement())
+  invoiceNumber String     @unique
+  customerId    Int?
+  customer      Customer?  @relation(fields: [customerId], references: [id])
+  customerName  String
+  saleDate      DateTime   @default(now())
+  subtotal      Float
+  taxRate       Float
+  taxAmount     Float
+  totalAmount   Float
+  paymentMethod String     @default("CASH")
+  notes         String     @default("")
+  items         SaleItem[]
+}
+
+model SaleItem {
+  id            Int     @id @default(autoincrement())
+  saleId        Int
+  sale          Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId     Int
+  product       Product @relation(fields: [productId], references: [id])
+  productCode   String
+  productName   String
+  quantity      Int
+  purchasePrice Float
+  unitPrice     Float
+  lineTotal     Float
+}
