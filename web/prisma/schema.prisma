@@ -1,13 +1,12 @@
-// Prisma Schema - SQLite Default (Zero Setup & Persistent Local File DB)
-// To switch to Neon PostgreSQL, copy prisma/schema.postgresql.prisma over this file
-// and update DATABASE_URL in .env.
+// Prisma Schema - PostgreSQL (Vercel Serverless + Neon / Vercel Postgres / Supabase)
+// For local offline SQLite instead, copy prisma/schema.sqlite.prisma over this file.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

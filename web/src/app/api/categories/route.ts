@@ -22,10 +22,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Category name is required." }, { status: 400 });
     }
 
-    const existing = await prisma.category.findFirst({
-      where: { name: { equals: name } },
-    });
-    if (existing && existing.name.toLowerCase() === name.toLowerCase()) {
+    const allCategories = await prisma.category.findMany({ select: { name: true } });
+    if (allCategories.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
       return NextResponse.json(
         { error: `Category '${name}' already exists.` },
         { status: 400 }

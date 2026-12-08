@@ -4,8 +4,10 @@
   "private": true,
   "description": "Digital Inventory and Sales Management System built with Next.js, Node.js, TypeScript, Tailwind CSS, and Prisma",
   "scripts": {
+    "postinstall": "prisma generate",
     "dev": "next dev",
     "build": "prisma generate && next build",
+    "vercel-build": "node scripts/vercel-build.mjs",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",

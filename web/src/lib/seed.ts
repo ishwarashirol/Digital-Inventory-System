@@ -17,11 +17,13 @@ export async function ensureSeeded(): Promise<void> {
 }
 
 async function runSeedInternal(): Promise<void> {
-  // 1. Ensure default admin exists (admin / admin123)
+  // 1. Ensure default admin exists (admin / admin123) safely under concurrent cold starts
   const adminCount = await prisma.admin.count();
   if (adminCount === 0) {
-    await prisma.admin.create({
-      data: {
+    await prisma.admin.upsert({
+      where: { username: "admin" },
+      update: {},
+      create: {
         username: "admin",
         passwordHash: hashPassword("admin123"),
         fullName: "Store Administrator",

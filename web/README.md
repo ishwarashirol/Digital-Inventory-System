@@ -1,106 +1,98 @@
 # Digital Inventory & Sales Management System (Next.js + Node.js + TypeScript)
 
-A full-stack **Next.js 15 (App Router)**, **Node.js**, **TypeScript**, **Tailwind CSS**, **Chart.js**, **jsPDF**, and **Prisma ORM** implementation inside the `web/` folder.
+A full-stack **Next.js 15 (App Router)**, **Node.js Serverless API**, **TypeScript**, **Tailwind CSS**, **Chart.js**, **jsPDF**, and **Prisma PostgreSQL** implementation inside the `web/` folder, ready to deploy to **Vercel**.
 
-*(Your original Java / Spring Boot project in the repository root remains completely intact.)*
+*(Your original Java / Spring Boot project in the repository root remains untouched.)*
 
 ---
 
 ## 1. Tech Stack
 
-- **Framework:** Next.js 15 (App Router) + React 19
-- **Runtime:** Node.js API Route Handlers (`/api/**`) + Edge Middleware (`src/middleware.ts`)
-- **Language:** Strict TypeScript (`tsconfig.json`)
-- **Styling:** Tailwind CSS (Dark Navy & Black Glassmorphic Theme + Print Styles)
-- **Database:** Prisma ORM with **SQLite** (`prisma/dev.db`) by default, plus ready-to-use **Neon / PostgreSQL** schema (`prisma/schema.postgresql.prisma`)
+- **Frontend & UI:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS (Dark Navy & Black Theme), Lucide Icons, Chart.js 4, jsPDF
+- **Serverless Backend:** Next.js Node.js Route Handlers (`/api/**`) + Edge Middleware (`src/middleware.ts`)
+- **Database:** Prisma ORM configured for **PostgreSQL** (Neon / Vercel Postgres / Supabase) — with an optional offline SQLite schema (`prisma/schema.sqlite.prisma`)
 - **Auth:** Node.js `crypto.scryptSync` password hashing + `jose` HTTP-only JWT session cookies
-- **Charts & PDF:** Chart.js 4 (`ChartCanvas`) + jsPDF (`jspdf`)
 
 ---
 
-## 2. Folder Structure
+## 2. Deploy to Vercel (Free & Fast)
 
-```text
-web/
-├── prisma/
-│   ├── schema.prisma               # Default SQLite database schema
-│   └── schema.postgresql.prisma    # Optional Neon / PostgreSQL schema
-├── src/
-│   ├── middleware.ts               # Protects all app & API routes behind login
-│   ├── types/inventory.ts          # Shared TypeScript interfaces & DTOs
-│   ├── lib/
-│   │   ├── prisma.ts               # PrismaClient singleton
-│   │   ├── password.ts             # scrypt password hashing & verification
-│   │   ├── session.ts              # JWT session signing & cookie reader
-│   │   ├── format.ts               # Money, date, stock status & rounding helpers
-│   │   └── seed.ts                 # Auto-seeds admin + sample retail data on 1st load
-│   ├── components/
-│   │   ├── AppShell.tsx            # Sidebar navigation (10 items), topbar & alerts badge
-│   │   ├── ChartCanvas.tsx         # Typed Chart.js React wrapper
-│   │   ├── KpiCard.tsx             # Dashboard KPI stat card
-│   │   ├── Modal.tsx               # Reusable dark-navy modal dialog
-│   │   ├── StockBadge.tsx          # In Stock / Low Stock / Out of Stock badge
-│   │   └── ToastProvider.tsx       # Toast notification context
-│   └── app/
-│       ├── login/                  # Admin Login
-│       ├── dashboard/              # 6 KPIs, Weekly & Monthly charts, Low Stock & Recent Sales
-│       ├── products/               # Product CRUD, search, category filter & quick category
-│       ├── inventory/              # Stock adjustments (-1/+1/+10) & valuation
-│       ├── billing/                # POS Billing interface (cart, GST, Cash/UPI/Card)
-│       ├── sales/                  # Sales history + Printable / PDF Tax Invoice
-│       ├── customers/              # Customer CRUD & Purchase History
-│       ├── analytics/              # Daily/Weekly/Monthly/Yearly reports & 4 charts
-│       ├── alerts/                 # Low Stock & Out-of-Stock alerts + Quick Restock
-│       ├── settings/               # Store Profile, GST %, Categories & Password change
-│       └── api/                    # Transactional Node.js REST API endpoints
-└── .env                            # SQLite connection & session secret
-```
+Because Vercel uses read-only serverless functions, the backend is pre-configured for **PostgreSQL** (e.g., your **Neon** PostgreSQL database).
+
+### Step 1: Push Your Code to GitHub
+Make sure the `web/` folder is committed and pushed to your GitHub repository.
+
+### Step 2: Import Project in Vercel
+1. Go to **[vercel.com](https://vercel.com)** → **Add New... → Project** → import your GitHub repository.
+2. Under **Root Directory**, click **Edit** and select **`web`**.
+3. Framework Preset is automatically detected as **Next.js** (and `vercel.json` automatically runs `npm run vercel-build`).
+
+### Step 3: Add Environment Variables in Vercel
+In Vercel **Project Settings → Environment Variables**, add:
+- **`DATABASE_URL`**: Your Neon PostgreSQL connection string (e.g., `postgresql://user:pass@ep-xxxx.neon.tech/neondb?sslmode=require`)
+- **`SESSION_SECRET`**: Any long random secret string (e.g., generated via `openssl rand -hex 32`)
+
+### Step 4: Deploy & Verify
+1. Click **Deploy**. During the build, `scripts/vercel-build.mjs` automatically runs:
+   - `npx prisma generate`
+   - `npx prisma db push --skip-generate` (creates all tables in Neon automatically)
+   - `npx next build`
+2. Once live, open `https://your-app.vercel.app/api/health` — it should return `{"status":"ok","database":"connected"}`.
+3. Open `https://your-app.vercel.app/login` and sign in with:
+   - **Username:** `admin`
+   - **Password:** `admin123`
+   *(The app auto-seeds the default admin, store settings, categories, products, customers, and sample sales on first request! Change your password in **Settings** right after logging in.)*
 
 ---
 
-## 3. Setup & Running Locally (macOS / MacBook Air)
+## 3. Running Locally (macOS / MacBook Air)
 
-### Step 1: Install Node.js LTS (if not installed yet)
-1. Download and install **Node.js LTS** (v20 or v22) from **https://nodejs.org**, or via Homebrew:
+### Prerequisites
+Install **Node.js LTS** (v20 or v22) from **https://nodejs.org** (or `brew install node`).
+
+### Option A: Local with Neon PostgreSQL (Recommended)
+1. Paste your Neon connection string into `web/.env` as `DATABASE_URL`.
+2. Run:
    ```bash
-   brew install node
-   ```
-2. Verify installation in a new terminal:
-   ```bash
-   node -v
-   npm -v
-   ```
-
-### Step 2: Install Dependencies & Initialize SQLite Database
-```bash
-cd "web"
-npm install
-npx prisma db push
-```
-
-### Step 3: Start the Development Server
-```bash
-npm run dev
-```
-Open **http://localhost:3000** in your browser.
-
----
-
-## 4. Default Login Credentials
-
-- **Username:** `admin`
-- **Password:** `admin123`
-
-*(Auto-seeded on first startup along with sample categories, products, customers, and sales. You can change the password anytime from **Settings**.)*
-
----
-
-## 5. Switching to Neon PostgreSQL (Optional)
-
-1. Copy `prisma/schema.postgresql.prisma` over `prisma/schema.prisma`.
-2. Update `DATABASE_URL` in `web/.env` with your Neon connection string.
-3. Run:
-   ```bash
+   cd "web"
+   npm install
    npx prisma db push
    npm run dev
    ```
+3. Open **http://localhost:3000**.
+
+### Option B: Local Offline with SQLite (No External DB)
+1. Copy the SQLite schema over `schema.prisma`:
+   ```bash
+   cd "web"
+   cp prisma/schema.sqlite.prisma prisma/schema.prisma
+   ```
+2. Set `DATABASE_URL="file:./dev.db"` in `web/.env`.
+3. Run:
+   ```bash
+   npm install
+   npx prisma db push
+   npm run dev
+   ```
+
+---
+
+## 4. Serverless Backend API Endpoints (`web/src/app/api/`)
+
+| Route | Purpose |
+| :--- | :--- |
+| `GET /api/health` | Public health check verifying PostgreSQL connectivity |
+| `POST /api/auth/login` | Admin login with `scrypt` verification + HTTP-only JWT cookie |
+| `POST /api/auth/logout` | Clears session cookie |
+| `GET /api/auth/me` | Current admin, store settings & low-stock alert badge count |
+| `GET /api/dashboard` | Dynamic KPIs, weekly/monthly chart series, top products & alerts |
+| `GET / POST /api/products` | Search/filter products & create product with duplicate-ID validation |
+| `PUT / DELETE /api/products/[id]` | Update product or safely delete unused products |
+| `PATCH /api/products/[id]/stock` | Atomic stock adjustments (`delta` or stock/price edits) |
+| `GET / POST /api/sales` | Search/filter sales & `@prisma` transactional POS checkout |
+| `GET /api/sales/[id]` | Single tax invoice data (used for Print & jsPDF download) |
+| `GET / POST /api/customers` | Search & create customers |
+| `GET / PUT / DELETE /api/customers/[id]` | Customer details + purchase history, update & safe delete |
+| `GET /api/analytics` | Daily/Weekly/Monthly/Yearly & custom date range analytics |
+| `GET / POST /api/categories` & `DELETE /api/categories/[id]` | Category management |
+| `GET / PUT /api/settings` | Store profile, default GST %, currency & admin password change |
