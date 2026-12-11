@@ -58,6 +58,20 @@ export async function POST(request: NextRequest) {
     return response;
   } catch (err) {
     console.error("Login error:", err);
+    const message = err instanceof Error ? err.message : "";
+    if (
+      message.includes("protocol") ||
+      message.includes("DATABASE_URL") ||
+      message.includes("Environment variable not found")
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Database is not configured on Vercel. Set DATABASE_URL to your Neon postgresql:// URL in Vercel Environment Variables and redeploy.",
+        },
+        { status: 503 }
+      );
+    }
     return NextResponse.json({ error: "Unable to sign in right now." }, { status: 500 });
   }
 }
